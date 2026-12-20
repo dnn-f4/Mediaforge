@@ -1,0 +1,418 @@
+import { useMemo, useState } from 'react';
+import { ArrowUpRight, Check, Download, Expand, FolderArchive, Loader2 } from 'lucide-react';
+import {
+  AUDIO_ASSETS,
+  GENERATED_SPRITES,
+  type GeneratedSprite,
+  type SpriteCategory,
+} from './data/assets';
+import { SpriteLightbox } from './components/SpriteLightbox';
+import { AudioLibrary } from './components/AudioLibrary';
+import { PromptLibrary } from './components/PromptLibrary';
+import { TitleParallaxPreview } from './components/TitleParallaxPreview';
+import { downloadAllAssetsZip, type ZipProgress } from './utils/exportZip';
+
+type GalleryFilter = SpriteCategory | 'all';
+
+export default function App() {
+  const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
+  const [selectedSprite, setSelectedSprite] = useState<GeneratedSprite | null>(null);
+  const [audioTriggerId, setAudioTriggerId] = useState<string | null>(null);
+  const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
+  const [zipStatus, setZipStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
+  const [zipProgress, setZipProgress] = useState<ZipProgress | null>(null);
+  const [zipMessage, setZipMessage] = useState<string | null>(null);
+
+  const visibleSprites = useMemo(() => {
+    if (galleryFilter === 'all') return GENERATED_SPRITES;
+    return GENERATED_SPRITES.filter((s) => s.category === galleryFilter);
+  }, [galleryFilter]);
+
+  const featuredPortrait = GENERATED_SPRITES[2];
+  const featuredFire = GENERATED_SPRITES[4];
+
+  const handleDownloadAllZip = async () => {
+    if (zipStatus === 'working') return;
+    setZipStatus('working');
+    setZipMessage(null);
+    setZipProgress({
+      phase: 'fetching',
+      current: 0,
+      total: GENERATED_SPRITES.length + AUDIO_ASSETS.length + 1,
+      failedCount: 0,
+    });
+
+    try {
+      const result = await downloadAllAssetsZip((progress) => {
+        setZipProgress(progress);
+      });
+      setZipStatus('done');
+      if (result.failedCount > 0) {
+        setZipMessage(
+          `ZIP downloaded (${result.addedCount} files added, ${result.failedCount} skipped).`
+        );
+      } else {
+        setZipMessage(`ZIP ready (${result.addedCount} asset files + prompt catalog).`);
+      }
+      setTimeout(() => {
+        setZipStatus((prev) => (prev === 'done' ? 'idle' : prev));
+      }, 4000);
+    } catch {
+      setZipStatus('error');
+      setZipMessage('Could not create the ZIP archive. Please try again.');
+    }
+  };
+
+  const zipButtonLabel =
+    zipStatus === 'working'
+      ? zipProgress?.phase === 'packing'
+        ? 'Packing ZIP...'
+        : `Zipping ${zipProgress?.current ?? 0}/${zipProgress?.total ?? 0}...`
+      : zipStatus === 'done'
+        ? 'ZIP Downloaded'
+        : 'Download All ZIP';
+
+  return (
+    <div className="min-h-screen bg-[#f7f7f5] text-[#161618]">
+      {/* Strict 3-Zone Top Bar */}
+      <header className="sticky top-0 z-40 border-b border-[#e4e4e0] bg-[#f7f7f5]/95 backdrop-blur-sm">
+        <div className="mx-auto flex max-w-[1200px] items-center justify-between gap-8 px-6 py-4 lg:px-8">
+          <a
+            href="#top"
+            className="font-display text-lg font-bold tracking-tight text-[#161618] whitespace-nowrap shrink-0"
+          >
+            RPG Asset Studio
+          </a>
+
+          <nav className="hidden items-center gap-6 text-sm font-medium text-[#52525b] md:flex">
+            <a href="#sprites" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Sprites
+            </a>
+            <a href="#audio" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Audio Pack
+            </a>
+            <a href="#prompts" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Prompt Library
+            </a>
+            <a href="#notes" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Next Steps
+            </a>
+          </nav>
+
+          <button
+            type="button"
+            onClick={handleDownloadAllZip}
+            disabled={zipStatus === 'working'}
+            className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#161618] px-4 py-2 text-xs font-medium text-white transition-colors hover:bg-[#2a2a2e] disabled:cursor-wait disabled:opacity-80 cursor-pointer"
+          >
+            {zipStatus === 'working' ? (
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+            ) : zipStatus === 'done' ? (
+              <Check className="h-3.5 w-3.5" />
+            ) : (
+              <FolderArchive className="h-3.5 w-3.5" />
+            )}
+            {zipButtonLabel}
+          </button>
+        </div>
+      </header>
+
+      <main id="top">
+        {/* Split-Screen Editorial Hero */}
+        <section className="mx-auto max-w-[1200px] px-6 pt-12 pb-16 lg:px-8 lg:pt-16 lg:pb-20">
+          <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12">
+            <div className="flex flex-col justify-between gap-8 lg:col-span-6">
+              <div>
+                <p className="text-xs font-medium text-[#626269]">
+                  Fantasy Farming-Adventure RPG <span aria-hidden="true">·</span> Ready Assets
+                </p>
+                <h1 className="mt-4 max-w-xl text-4xl leading-[1.06] font-bold tracking-tight text-[#161618] [text-wrap:balance] sm:text-5xl lg:text-[54px]">
+                  Generated sprites and RPG audio archive
+                </h1>
+                <p className="mt-5 max-w-lg text-base leading-relaxed text-[#52525b]">
+                  Seventy-seven curated sheets covering all 14 visual sections — heroes, 9 unique
+                  NPCs (Kael, Mira, Elara, Sera, Rhea, Darius, Lyra, Fiora, Rowan + maternity
+                  portraits), combat casts, grimoire, 6 spell elements, enemy VFX, particles, all 7
+                  base monsters &amp; boss Vharnox, starter house, 4 village shops, all 13 biomes,
+                  8 modular UI kits, and title parallax — plus 48 decrypted WAV sound effects from{' '}
+                  <span className="font-mono text-sm text-[#161618]">RPG_Essentials_Free.zip</span>.
+                </p>
+              </div>
+
+              <div>
+                <div className="flex flex-wrap items-center gap-3">
+                  <button
+                    type="button"
+                    onClick={handleDownloadAllZip}
+                    disabled={zipStatus === 'working'}
+                    className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg bg-[#2563eb] px-5 py-3 text-sm font-medium text-white transition-colors hover:bg-[#1d4ed8] disabled:cursor-wait disabled:opacity-85 cursor-pointer"
+                  >
+                    {zipStatus === 'working' ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : zipStatus === 'done' ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <FolderArchive className="h-4 w-4" />
+                    )}
+                    {zipButtonLabel}
+                  </button>
+                  <a
+                    href="#sprites"
+                    className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-white px-5 py-3 text-sm font-medium text-[#161618] transition-colors hover:border-[#161618]"
+                  >
+                    Inspect Sprites
+                    <ArrowUpRight className="h-4 w-4" />
+                  </a>
+                  <a
+                    href="#audio"
+                    className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-white px-5 py-3 text-sm font-medium text-[#161618] transition-colors hover:border-[#161618]"
+                  >
+                    Browse 48 Audio
+                  </a>
+                </div>
+                {zipMessage && (
+                  <p
+                    className={`mt-2.5 text-xs ${
+                      zipStatus === 'error' ? 'text-red-600' : 'text-[#52525b]'
+                    }`}
+                  >
+                    {zipMessage}
+                  </p>
+                )}
+              </div>
+            </div>
+
+            <div className="grid grid-cols-12 gap-4 lg:col-span-6">
+              <button
+                type="button"
+                onClick={() => setSelectedSprite(featuredPortrait)}
+                className="group relative col-span-7 overflow-hidden rounded-2xl border border-[#e4e4e0] bg-[#e9e9e5] text-left cursor-pointer"
+              >
+                {!brokenIds[featuredPortrait.id] ? (
+                  <img
+                    src={featuredPortrait.src}
+                    alt={featuredPortrait.title}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenIds((prev) => ({ ...prev, [featuredPortrait.id]: true }))
+                    }
+                    className="h-full min-h-[320px] w-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
+                  />
+                ) : (
+                  <div className="flex h-full min-h-[320px] items-center justify-center p-6 text-sm text-[#52525b]">
+                    {featuredPortrait.title}
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent px-4 pt-12 pb-4">
+                  <p className="text-xs text-white/80">Section 03</p>
+                  <p className="text-sm font-semibold text-white">Female MC Portrait</p>
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setSelectedSprite(featuredFire)}
+                className="group relative col-span-5 overflow-hidden rounded-2xl border border-[#e4e4e0] bg-[#0a0a0c] text-left cursor-pointer"
+              >
+                {!brokenIds[featuredFire.id] ? (
+                  <img
+                    src={featuredFire.src}
+                    alt={featuredFire.title}
+                    referrerPolicy="no-referrer"
+                    onError={() =>
+                      setBrokenIds((prev) => ({ ...prev, [featuredFire.id]: true }))
+                    }
+                    className="pixelated h-full min-h-[320px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                ) : (
+                  <div className="flex h-full min-h-[320px] items-center justify-center p-6 text-sm text-white/70">
+                    {featuredFire.title}
+                  </div>
+                )}
+                <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-12 pb-4">
+                  <p className="text-xs text-white/80">Section 05</p>
+                  <p className="text-sm font-semibold text-white">Fire Spell VFX</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Full-width Metric Strip */}
+          <div className="mt-12 grid grid-cols-2 gap-6 border-t border-[#e4e4e0] pt-8 md:grid-cols-4">
+            <div>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">77</p>
+              <p className="mt-1 text-xs text-[#626269]">Generated image sheets</p>
+            </div>
+            <div>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">48</p>
+              <p className="mt-1 text-xs text-[#626269]">Extracted WAV audio files</p>
+            </div>
+            <div>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">5</p>
+              <p className="mt-1 text-xs text-[#626269]">SFX category folders</p>
+            </div>
+            <div>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">15</p>
+              <p className="mt-1 text-xs text-[#626269]">Prompt sections cataloged</p>
+            </div>
+          </div>
+        </section>
+
+        {/* Generated Sprites Showcase */}
+        <section id="sprites" className="scroll-mt-20 border-t border-[#e4e4e0] py-16 lg:py-24">
+          <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
+            <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="text-xs font-medium text-[#626269]">
+                  Generated Art <span aria-hidden="true">·</span> Click any sheet to test cutout &amp; zoom
+                </p>
+                <h2 className="mt-1 text-3xl font-semibold tracking-tight text-[#161618]">
+                  Sprite &amp; Portrait Gallery
+                </h2>
+              </div>
+
+              <div className="flex w-fit items-center gap-1 rounded-xl bg-[#edede8] p-1 overflow-x-auto max-w-full">
+                {(
+                  [
+                    { id: 'all', label: 'All (77)' },
+                    { id: 'characters', label: 'Characters' },
+                    { id: 'vfx', label: 'VFX & Magic' },
+                    { id: 'monsters', label: 'Monsters' },
+                    { id: 'world', label: 'World' },
+                    { id: 'ui', label: 'UI & Systems' },
+                    { id: 'title', label: 'Title Screen' },
+                  ] as const
+                ).map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setGalleryFilter(tab.id)}
+                    className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                      galleryFilter === tab.id
+                        ? 'bg-white text-[#161618] shadow-sm'
+                        : 'text-[#52525b] hover:text-[#161618]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+              {visibleSprites.map((sprite) => (
+                <article
+                  key={sprite.id}
+                  className="group flex flex-col overflow-hidden rounded-2xl border border-[#e4e4e0] bg-white"
+                >
+                  <button
+                    type="button"
+                    onClick={() => setSelectedSprite(sprite)}
+                    className={`relative aspect-square w-full overflow-hidden text-left cursor-pointer ${
+                      sprite.keyMode === 'black' ? 'bg-[#08080a]' : 'bg-[#f1f1ed]'
+                    }`}
+                  >
+                    {!brokenIds[sprite.id] ? (
+                      <img
+                        src={sprite.src}
+                        alt={sprite.title}
+                        referrerPolicy="no-referrer"
+                        onError={() =>
+                          setBrokenIds((prev) => ({ ...prev, [sprite.id]: true }))
+                        }
+                        className={`h-full w-full transition-transform duration-300 group-hover:scale-[1.03] ${
+                          sprite.aspectRatio === '3:4' ? 'object-cover object-top' : 'object-contain'
+                        } ${sprite.isPixelArt ? 'pixelated' : ''}`}
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center p-6 text-sm text-[#626269]">
+                        {sprite.title}
+                      </div>
+                    )}
+                    <span className="absolute top-3 right-3 flex h-8 w-8 items-center justify-center rounded-lg bg-white/90 text-[#161618] opacity-0 shadow-sm transition-opacity group-hover:opacity-100">
+                      <Expand className="h-3.5 w-3.5" />
+                    </span>
+                  </button>
+
+                  <div className="flex flex-1 flex-col justify-between gap-4 p-5">
+                    <div>
+                      <p className="text-xs text-[#626269]">
+                        {sprite.section} <span aria-hidden="true">·</span> {sprite.categoryLabel}{' '}
+                        <span aria-hidden="true">·</span> {sprite.aspectRatio}
+                      </p>
+                      <h3 className="mt-1.5 text-lg font-semibold tracking-tight text-[#161618]">
+                        {sprite.title}
+                      </h3>
+                      <p className="mt-1 text-sm text-[#52525b]">{sprite.subtitle}</p>
+                    </div>
+
+                    <div className="flex items-center justify-between border-t border-[#efefe9] pt-4">
+                      <button
+                        type="button"
+                        onClick={() => setSelectedSprite(sprite)}
+                        className="text-xs font-medium text-[#2563eb] hover:text-[#1d4ed8] whitespace-nowrap shrink-0 cursor-pointer"
+                      >
+                        Inspect &amp; Cutout
+                      </button>
+                      <a
+                        href={sprite.src}
+                        download={sprite.filename}
+                        className="inline-flex items-center gap-1.5 text-xs font-medium text-[#52525b] hover:text-[#161618] whitespace-nowrap shrink-0"
+                      >
+                        <Download className="h-3.5 w-3.5" />
+                        Download
+                      </a>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Title Screen Parallax Composite */}
+        <TitleParallaxPreview />
+
+        {/* Audio SFX Library */}
+        <AudioLibrary
+          externalTriggerId={audioTriggerId}
+          onExternalTriggerHandled={() => setAudioTriggerId(null)}
+        />
+
+        {/* Prompt Catalog */}
+        <PromptLibrary />
+
+        {/* Quiet Next-Batch Notes */}
+        <section id="notes" className="border-t border-[#e4e4e0] py-14">
+          <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 md:flex-row md:items-center md:justify-between lg:px-8">
+            <div className="max-w-2xl">
+              <h2 className="text-xl font-semibold tracking-tight text-[#161618]">
+                Ready for the next asset batch
+              </h2>
+              <p className="mt-2 text-sm leading-relaxed text-[#52525b]">
+                Because up to six images can be generated per request, ask for the next set by
+                section number or element (for example, the remaining five magic elements, combat
+                cast sheets, NPCs, buildings, terrain tilesets, UI sheets, or title screen layers).
+              </p>
+            </div>
+            <a
+              href="#prompts"
+              className="inline-flex w-fit items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-white px-4 py-2.5 text-xs font-medium text-[#161618] transition-colors hover:border-[#161618]"
+            >
+              Review Remaining Prompts
+            </a>
+          </div>
+        </section>
+      </main>
+
+      <footer className="border-t border-[#e4e4e0] py-8">
+        <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-6 text-xs text-[#626269] sm:flex-row sm:items-center lg:px-8">
+          <span>RPG Asset Studio</span>
+          <span>77 asset sheets · 48 extracted WAV files · 14/14 visual sections</span>
+        </div>
+      </footer>
+
+      <SpriteLightbox sprite={selectedSprite} onClose={() => setSelectedSprite(null)} />
+    </div>
+  );
+}

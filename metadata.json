@@ -1,0 +1,6 @@
+{
+  "name": "RPG Asset Studio",
+  "description": "Visual archive for generated fantasy RPG sprite sheets, portraits, magic VFX, and the downloaded RPG Essentials audio SFX pack.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
