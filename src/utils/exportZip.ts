@@ -55,7 +55,7 @@ function buildReadme(failedPaths: string[]): string {
     `- sprites/world/      (${categoryCounts.world || 0} sheets)`,
     `- sprites/ui/         (${categoryCounts.ui || 0} sheets)`,
     `- sprites/title/      (${categoryCounts.title || 0} sheets)`,
-    `- audio/              (${AUDIO_ASSETS.length} WAV files across 5 SFX folders + Cover.png)`,
+    `- audio/              (${AUDIO_ASSETS.length} files: 1 BGM_Music loop MP3 + 48 SFX WAV + Cover.png)`,
     '- prompts/            (PROMPT_CATALOG.md)',
     '',
     'Keying notes:',

@@ -103,9 +103,12 @@ export function AudioLibrary({
       <audio
         ref={audioRef}
         preload="none"
+        loop={Boolean(activeAsset?.loop)}
         onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
         onLoadedMetadata={(e) => setDuration(e.currentTarget.duration)}
-        onEnded={() => setIsPlaying(false)}
+        onEnded={() => {
+          if (!activeAsset?.loop) setIsPlaying(false);
+        }}
       />
 
       <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
@@ -132,12 +135,10 @@ export function AudioLibrary({
                 RPG_Essentials_Free.zip <span aria-hidden="true">·</span> Extracted &amp; Decrypted
               </p>
               <h2 className="mt-1 text-3xl font-semibold tracking-tight text-[#161618]">
-                Audio SFX Library
+                Audio &amp; BGM Library
               </h2>
               <p className="mt-2 max-w-xl text-sm leading-relaxed text-[#52525b]">
-                48 uncompressed WAV sound effects across five gameplay folders, ready in{' '}
-                <span className="font-mono text-xs text-[#161618]">/public/assets/audio/rpg_essentials</span>{' '}
-                ({formatBytes(totalBytes)} total).
+                1 seamless Town BGM loop MP3 + 48 uncompressed WAV sound effects ready for playback and export ({formatBytes(totalBytes)} total).
               </p>
             </div>
           </div>
@@ -284,7 +285,14 @@ export function AudioLibrary({
                       </button>
 
                       <div className="min-w-0">
-                        <p className="truncate text-sm font-medium text-[#161618]">{item.name}</p>
+                        <p className="truncate text-sm font-medium text-[#161618]">
+                          {item.name}
+                          {item.loop && (
+                            <span className="ml-2 inline-block align-middle rounded bg-[#eff6ff] px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-[#2563eb]">
+                              Loop
+                            </span>
+                          )}
+                        </p>
                         <p className="truncate text-xs text-[#626269]">
                           {item.categoryLabel} <span aria-hidden="true">·</span>{' '}
                           <span className="font-mono text-[11px]">{item.filename}</span>

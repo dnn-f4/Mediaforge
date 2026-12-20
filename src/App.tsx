@@ -3,6 +3,7 @@ import { ArrowUpRight, Check, Download, Expand, FolderArchive, Loader2 } from 'l
 import {
   AUDIO_ASSETS,
   GENERATED_SPRITES,
+  LEGACY_SPRITE_IDS,
   type GeneratedSprite,
   type SpriteCategory,
 } from './data/assets';
@@ -11,12 +12,14 @@ import { AudioLibrary } from './components/AudioLibrary';
 import { PromptLibrary } from './components/PromptLibrary';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
 import { WorldStructureView } from './components/WorldStructureView';
+import { AnimationPreviewer } from './components/AnimationPreviewer';
 import { downloadAllAssetsZip, type ZipProgress } from './utils/exportZip';
 
 type GalleryFilter = SpriteCategory | 'all';
 
 export default function App() {
   const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
+  const [showLegacy, setShowLegacy] = useState<boolean>(false);
   const [selectedSprite, setSelectedSprite] = useState<GeneratedSprite | null>(null);
   const [audioTriggerId, setAudioTriggerId] = useState<string | null>(null);
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
@@ -24,13 +27,21 @@ export default function App() {
   const [zipProgress, setZipProgress] = useState<ZipProgress | null>(null);
   const [zipMessage, setZipMessage] = useState<string | null>(null);
 
-  const visibleSprites = useMemo(() => {
-    if (galleryFilter === 'all') return GENERATED_SPRITES;
-    return GENERATED_SPRITES.filter((s) => s.category === galleryFilter);
-  }, [galleryFilter]);
+  const activeSprites = useMemo(
+    () => GENERATED_SPRITES.filter((s) => !LEGACY_SPRITE_IDS.has(s.id)),
+    []
+  );
 
-  const featuredPortrait = GENERATED_SPRITES[2];
-  const featuredFire = GENERATED_SPRITES[4];
+  const visibleSprites = useMemo(() => {
+    const pool = showLegacy ? GENERATED_SPRITES : activeSprites;
+    if (galleryFilter === 'all') return pool;
+    return pool.filter((s) => s.category === galleryFilter);
+  }, [galleryFilter, showLegacy, activeSprites]);
+
+  const featuredPortrait =
+    GENERATED_SPRITES.find((s) => s.id === 'mc-female-portrait') ?? GENERATED_SPRITES[2];
+  const featuredFire =
+    GENERATED_SPRITES.find((s) => s.id === 'p1-fire-magic-vfx-clean') ?? GENERATED_SPRITES[4];
 
   const handleDownloadAllZip = async () => {
     if (zipStatus === 'working') return;
@@ -89,6 +100,9 @@ export default function App() {
             <a href="#structure" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               World Structure
             </a>
+            <a href="#animations" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Animations
+            </a>
             <a href="#sprites" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Sprites
             </a>
@@ -97,9 +111,6 @@ export default function App() {
             </a>
             <a href="#prompts" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Prompt Library
-            </a>
-            <a href="#notes" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
-              Next Steps
             </a>
           </nav>
 
@@ -134,12 +145,11 @@ export default function App() {
                   Generated sprites and RPG audio archive
                 </h1>
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-[#52525b]">
-                  {GENERATED_SPRITES.length} curated sheets covering all 14 visual sections plus Paket 1 fixes — heroes, 9 unique
-                  NPCs (Kael, Mira, Elara, Sera, Rhea, Darius, Lyra, Fiora, Rowan + maternity
-                  portraits), combat casts, grimoire, 6 spell elements, enemy VFX, particles, all 7
-                  base monsters &amp; boss Vharnox, starter house, 4 village shops, all 13 biomes,
-                  8 modular UI kits, and title parallax — plus 48 decrypted WAV sound effects from{' '}
-                  <span className="font-mono text-sm text-[#161618]">RPG_Essentials_Free.zip</span>.
+                  {activeSprites.length} active sheets ({GENERATED_SPRITES.length} total with archive) covering heroes,
+                  9 unique NPCs, 6 ambient villagers, 44 native expression portraits, companion
+                  combats, grimoire, 6 spell elements, 7 base monsters &amp; boss Vharnox, farm &amp;
+                  village landmarks, 13 biomes, 8 modular UI kits, and title parallax — plus{' '}
+                  {AUDIO_ASSETS.length} audio files (1 looping Town BGM + 48 SFX).
                 </p>
               </div>
 
@@ -161,17 +171,17 @@ export default function App() {
                     {zipButtonLabel}
                   </button>
                   <a
-                    href="#sprites"
+                    href="#animations"
                     className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-white px-5 py-3 text-sm font-medium text-[#161618] transition-colors hover:border-[#161618]"
                   >
-                    Inspect Sprites
+                    Preview Animations
                     <ArrowUpRight className="h-4 w-4" />
                   </a>
                   <a
                     href="#audio"
                     className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-white px-5 py-3 text-sm font-medium text-[#161618] transition-colors hover:border-[#161618]"
                   >
-                    Browse 48 Audio
+                    Browse {AUDIO_ASSETS.length} Audio
                   </a>
                 </div>
                 {zipMessage && (
@@ -226,7 +236,7 @@ export default function App() {
                     onError={() =>
                       setBrokenIds((prev) => ({ ...prev, [featuredFire.id]: true }))
                     }
-                    className="pixelated h-full min-h-[320px] w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                    className="pixelated h-full min-h-[320px] w-full object-contain p-3 transition-transform duration-300 group-hover:scale-[1.03]"
                   />
                 ) : (
                   <div className="flex h-full min-h-[320px] items-center justify-center p-6 text-sm text-white/70">
@@ -234,7 +244,7 @@ export default function App() {
                   </div>
                 )}
                 <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-4 pt-12 pb-4">
-                  <p className="text-xs text-white/80">Section 05</p>
+                  <p className="text-xs text-white/80">Clean v2 · Zero Text</p>
                   <p className="text-sm font-semibold text-white">Fire Spell VFX</p>
                 </div>
               </button>
@@ -244,16 +254,16 @@ export default function App() {
           {/* Full-width Metric Strip */}
           <div className="mt-12 grid grid-cols-2 gap-6 border-t border-[#e4e4e0] pt-8 md:grid-cols-4">
             <div>
-              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">{GENERATED_SPRITES.length}</p>
-              <p className="mt-1 text-xs text-[#626269]">Generated image sheets</p>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">{activeSprites.length}</p>
+              <p className="mt-1 text-xs text-[#626269]">Active sheets ({LEGACY_SPRITE_IDS.size} archived)</p>
             </div>
             <div>
-              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">48</p>
-              <p className="mt-1 text-xs text-[#626269]">Extracted WAV audio files</p>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">{AUDIO_ASSETS.length}</p>
+              <p className="mt-1 text-xs text-[#626269]">Audio files (1 BGM + 48 SFX)</p>
             </div>
             <div>
-              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">5</p>
-              <p className="mt-1 text-xs text-[#626269]">SFX category folders</p>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">34</p>
+              <p className="mt-1 text-xs text-[#626269]">Live animated preview sheets</p>
             </div>
             <div>
               <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">15</p>
@@ -265,44 +275,71 @@ export default function App() {
         {/* Structured World Zones & Prefab Manifest */}
         <WorldStructureView onSelectSprite={setSelectedSprite} />
 
+        {/* Live Walk, VFX & Monster Animation Studio */}
+        <AnimationPreviewer />
+
         {/* Generated Sprites Showcase */}
         <section id="sprites" className="scroll-mt-20 border-t border-[#e4e4e0] py-16 lg:py-24">
           <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
             <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
               <div>
                 <p className="text-xs font-medium text-[#626269]">
-                  Generated Art <span aria-hidden="true">·</span> Click any sheet to test cutout &amp; zoom
+                  Generated Art <span aria-hidden="true">·</span> Showing{' '}
+                  {showLegacy ? `all ${GENERATED_SPRITES.length} sheets including archive` : `${activeSprites.length} active sheets`}
                 </p>
                 <h2 className="mt-1 text-3xl font-semibold tracking-tight text-[#161618]">
                   Sprite &amp; Portrait Gallery
                 </h2>
               </div>
 
-              <div className="flex w-fit items-center gap-1 rounded-xl bg-[#edede8] p-1 overflow-x-auto max-w-full">
-                {(
-                  [
-                    { id: 'all', label: `All (${GENERATED_SPRITES.length})` },
-                    { id: 'characters', label: 'Characters' },
-                    { id: 'vfx', label: 'VFX & Magic' },
-                    { id: 'monsters', label: 'Monsters' },
-                    { id: 'world', label: 'World' },
-                    { id: 'ui', label: 'UI & Systems' },
-                    { id: 'title', label: 'Title Screen' },
-                  ] as const
-                ).map((tab) => (
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="flex w-fit items-center gap-1 rounded-xl bg-[#edede8] p-1">
                   <button
-                    key={tab.id}
                     type="button"
-                    onClick={() => setGalleryFilter(tab.id)}
-                    className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
-                      galleryFilter === tab.id
-                        ? 'bg-white text-[#161618] shadow-sm'
-                        : 'text-[#52525b] hover:text-[#161618]'
+                    onClick={() => setShowLegacy(false)}
+                    className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      !showLegacy ? 'bg-white text-[#161618] shadow-sm' : 'text-[#52525b] hover:text-[#161618]'
                     }`}
                   >
-                    {tab.label}
+                    Active ({activeSprites.length})
                   </button>
-                ))}
+                  <button
+                    type="button"
+                    onClick={() => setShowLegacy(true)}
+                    className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                      showLegacy ? 'bg-white text-[#161618] shadow-sm' : 'text-[#52525b] hover:text-[#161618]'
+                    }`}
+                  >
+                    All Archive ({GENERATED_SPRITES.length})
+                  </button>
+                </div>
+
+                <div className="flex w-fit items-center gap-1 rounded-xl bg-[#edede8] p-1 overflow-x-auto max-w-full">
+                  {(
+                    [
+                      { id: 'all', label: `All (${showLegacy ? GENERATED_SPRITES.length : activeSprites.length})` },
+                      { id: 'characters', label: 'Characters' },
+                      { id: 'vfx', label: 'VFX & Magic' },
+                      { id: 'monsters', label: 'Monsters' },
+                      { id: 'world', label: 'World' },
+                      { id: 'ui', label: 'UI & Systems' },
+                      { id: 'title', label: 'Title Screen' },
+                    ] as const
+                  ).map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setGalleryFilter(tab.id)}
+                      className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
+                        galleryFilter === tab.id
+                          ? 'bg-white text-[#161618] shadow-sm'
+                          : 'text-[#52525b] hover:text-[#161618]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -415,7 +452,7 @@ export default function App() {
       <footer className="border-t border-[#e4e4e0] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-6 text-xs text-[#626269] sm:flex-row sm:items-center lg:px-8">
           <span>RPG Asset Studio</span>
-          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} extracted WAV files · 14/14 visual sections + Paket 1</span>
+          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files (1 BGM loop + 48 SFX) · 14/14 visual sections + Paket 1</span>
         </div>
       </footer>
 
