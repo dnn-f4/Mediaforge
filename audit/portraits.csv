@@ -1,0 +1,19 @@
+file,char,tipe,ukuran,bg_top_rgb,bg_top_std,bg_vert_grad,headroom_pct,sim_vs_netral,key_status
+mc_female_portrait_neutral_1797715430643.jpg,mc_female,netral,896x1200,"(226, 55, 224)",3.8,1.7,4.0,,BERSIH
+mc_female_pregnant_portrait_1797717913452.jpg,mc_female_pregnant,hamil,896x1200,"(228, 44, 230)",4.0,1.8,3.7,0.96,BERSIH
+mc_male_portrait_neutral_1797715959036.jpg,mc_male,netral,896x1200,"(252, 38, 250)",4.0,3.0,2.3,,BERSIH
+npc_darius_portrait_1797720866601.jpg,npc_darius,netral,896x1200,"(229, 74, 228)",3.1,0.5,2.8,,BERSIH
+npc_elara_portrait_1797717755102.jpg,npc_elara,netral,896x1200,"(242, 69, 237)",3.1,1.3,3.8,,BERSIH
+npc_elara_pregnant_portrait_1797717913841.jpg,npc_elara_pregnant,hamil,896x1200,"(246, 57, 237)",4.7,2.8,3.8,0.991,BERSIH
+npc_fiora_portrait_1797721707997.jpg,npc_fiora,netral,896x1200,"(227, 86, 219)",3.1,2.0,3.7,,BERSIH
+npc_fiora_pregnant_portrait_1797728066161.jpg,npc_fiora_pregnant,hamil,896x1200,"(233, 80, 223)",3.1,0.8,3.3,0.945,BERSIH
+npc_kael_portrait_1797716418994.jpg,npc_kael,netral,896x1200,"(252, 2, 249)",4.2,1.5,2.3,,BERSIH
+npc_lyra_portrait_1797720865860.jpg,npc_lyra,netral,896x1200,"(251, 70, 247)",3.2,1.5,5.2,,BERSIH
+npc_lyra_pregnant_portrait_1797721703743.jpg,npc_lyra_pregnant,hamil,896x1200,"(253, 63, 247)",3.7,2.5,4.8,0.974,BERSIH
+npc_mira_portrait_1797717754871.jpg,npc_mira,netral,896x1200,"(230, 86, 218)",2.9,2.0,5.2,,BERSIH
+npc_mira_pregnant_portrait_1797717913280.jpg,npc_mira_pregnant,hamil,896x1200,"(231, 78, 220)",4.1,2.5,5.2,0.837,BERSIH
+npc_rhea_portrait_1797720859676.jpg,npc_rhea,netral,896x1200,"(229, 84, 223)",2.7,0.9,1.5,,BERSIH
+npc_rhea_pregnant_portrait_1797721707536.jpg,npc_rhea_pregnant,hamil,896x1200,"(230, 78, 223)",4.0,3.2,1.5,0.994,BERSIH
+npc_rowan_portrait_1797721708625.jpg,npc_rowan,netral,896x1200,"(240, 72, 244)",2.8,1.3,3.0,,BERSIH
+npc_sera_portrait_1797717760110.jpg,npc_sera,netral,896x1200,"(248, 62, 248)",3.0,0.9,5.2,,BERSIH
+npc_sera_pregnant_portrait_1797717918022.jpg,npc_sera_pregnant,hamil,896x1200,"(249, 55, 246)",3.5,0.4,5.0,0.986,BERSIH

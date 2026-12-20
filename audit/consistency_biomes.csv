@@ -1,0 +1,14 @@
+biome,file,base_rgb,base_lum,sheet_sat,contrast_mc_f,contrast_mc_m,rgb_dist_mc_f,pixel_score,pixel_scale_est,palette_8
+ancient_dungeon,tileset_ancient_dungeon_1797728062353.jpg,"(77, 83, 105)",0.092,0.338,1.68,1.18,43.1,0.35,~2px (grid),#303050 #505070 #505050 #301030 #707070
+ancient_ruins,tileset_ancient_ruins_1797728067272.jpg,"(203, 193, 168)",0.556,0.348,2.55,5.05,142.4,0.24,"~1-2px (lembut, r=0.45)",#d0d0b0 #b0b090 #909070 #309070 #707050
+crystal_grove,tileset_crystal_grove_1797728063552.jpg,"(86, 162, 195)",0.337,0.461,1.63,3.22,105.2,0.26,~2px (grid),#f0f0d0 #50b0d0 #7070b0 #505090 #7090d0
+enchanted_forest,tileset_enchanted_forest_1797716806130.jpg,"(61, 84, 54)",0.102,0.579,1.57,1.27,88.6,0.21,halus/lukisan,#103030 #105050 #105030 #907050 #303010
+farmland,tileset_farmland_1797728066145.jpg,"(183, 135, 58)",0.309,0.641,1.51,2.99,104.9,0.47,~2px (grid),#905030 #709030 #503010 #b07030 #b0b030
+misty_swamp,tileset_misty_swamp_1797722482834.jpg,"(70, 73, 27)",0.063,0.511,2.11,1.06,108.3,0.31,~2px (grid),#507050 #707030 #303010 #505030 #505010
+mountain_highlands,tileset_mountain_highlands_1797722485676.jpg,"(125, 129, 139)",0.225,0.314,1.16,2.29,43.0,0.52,~2px (grid),#709090 #909090 #507090 #305070 #505070
+snowy_tundra,tileset_snowy_tundra_1797722481353.jpg,"(220, 238, 252)",0.843,0.303,3.75,7.44,222.1,0.29,~4px (grid),#f0f0f0 #305070 #d0f0f0 #90d0f0 #d0d0f0
+sunbaked_desert,tileset_sunbaked_desert_1797722480355.jpg,"(247, 202, 129)",0.645,0.554,2.92,5.79,173.2,0.33,~2px (grid),#f0b070 #f0d070 #f0d090 #50d0b0 #70b050
+temperate_meadow,tileset_temperate_meadow_1797716091651.jpg,"(178, 190, 92)",0.483,0.508,2.24,4.44,122.4,0.36,~2px (grid),#509050 #709050 #d09050 #90b050 #5090d0
+tropical_beach,tileset_tropical_beach_1797722482139.jpg,"(238, 214, 175)",0.718,0.433,3.23,6.4,182.0,0.4,~2px (grid),#b09070 #f0d0b0 #f0f0d0 #10d0d0 #70f0d0
+underground_cave,tileset_underground_cave_1797728060642.jpg,"(42, 35, 65)",0.023,0.499,3.26,1.64,108.8,0.27,~2px (grid),#303050 #101030 #503030 #303030 #301030
+volcanic_wasteland,tileset_volcanic_wasteland_1797722483276.jpg,"(55, 42, 53)",0.037,0.427,2.74,1.38,104.6,0.32,~4px (grid),#303030 #301030 #101010 #503030 #705050

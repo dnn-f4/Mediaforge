@@ -1,0 +1,12 @@
+char,file,grid,ukuran,med_h_px,med_h_div4,jitter_y_px,jitter_x_px,near_dup_frames,hist_sim_vs_portrait
+mc_female,mc_female_walk_sheet_1797715431390.jpg,6x4,1024x1024,237,59.2,2,52.0,3,0.872
+mc_male,mc_male_walk_sheet_1797715430733.jpg,6x4,1024x1024,241,60.2,58,94.1,0,0.965
+npc_darius,npc_darius_walk_sheet_1797720863837.jpg,6x4,1024x1024,247,61.8,0,27.9,4,0.775
+npc_elara,npc_elara_walk_sheet_1797717756683.jpg,6x4,1024x1024,237,59.2,40,101.3,0,0.895
+npc_fiora,npc_fiora_walk_sheet_1797721708629.jpg,6x4,1024x1024,227,56.8,4,23.5,2,0.877
+npc_kael,npc_kael_walk_sheet_1797716087171.jpg,6x4,1024x1024,245,61.2,0,44.4,2,0.988
+npc_lyra,npc_lyra_walk_sheet_1797720866309.jpg,6x4,1024x1024,237,59.2,4,5.4,13,0.882
+npc_mira,npc_mira_walk_sheet_1797717754100.jpg,6x4,1024x1024,241,60.2,4,12.1,5,0.648
+npc_rhea,npc_rhea_walk_sheet_1797720859631.jpg,6x4,1024x1024,245,61.2,62,79.5,0,0.963
+npc_rowan,npc_rowan_walk_sheet_1797721708818.jpg,6x4,1024x1024,247,61.8,0,15.4,0,0.885
+npc_sera,npc_sera_walk_sheet_1797717756527.jpg,6x4,1024x1024,241,60.2,34,80.7,0,0.753

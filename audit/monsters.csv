@@ -1,0 +1,9 @@
+monster,file,ukuran,grid_uji,sel_kosong,terisi_per_baris,bg_sample
+moss_slime,moss_slime_monster_sheet_1797715430009.jpg,1024x1024,8x9,14/72,4 8 8 8 5 7 7 4 7,"(142, 0, 148)"
+ember_slime,ember_slime_monster_sheet_1797716799766.jpg,1024x1024,8x9,14/72,4 8 8 8 5 7 7 4 7,"(157, 0, 157)"
+frost_slime,frost_slime_monster_sheet_1797716802330.jpg,1024x1024,8x9,14/72,4 8 8 8 5 7 7 4 7,"(151, 0, 158)"
+thornwolf,thornwolf_monster_sheet_1797717918021.jpg,1024x1024,6x8,6/48,3 6 6 6 3 6 6 6,"(169, 0, 165)"
+goblin_hexer,goblin_hexer_monster_sheet_1797716802939.jpg,1024x1024,8x8,10/64,4 8 8 8 4 7 8 7,"(218, 3, 231)"
+bone_archmage,bone_archmage_monster_sheet_1797716803302.jpg,1024x1024,8x8,11/64,4 7 7 8 4 7 8 8,"(247, 2, 253)"
+gale_harpy,gale_harpy_monster_sheet_1797717915001.jpg,1024x1024,6x8,5/48,3 6 6 6 4 6 6 6,"(178, 0, 184)"
+boss_vharnox,boss_vharnox_dragon_sheet_1797716085926.jpg,1024x1024,4x4,0/16,4 4 4 4,"(253, 8, 253)"

@@ -1,0 +1,32 @@
+kategori,item,target,ada,kurang,satuan
+Bangunan,Bangunan eksterior total,50,5,45,bangunan
+Bangunan,Rumah player (tahap upgrade),3,1,2,tahap
+Bangunan,Toko oblique (4 toko salah isometrik),4,0,4,bangunan
+Bangunan,Tileset interior (rumah/toko/kamar bayi),5,0,5,sheet
+Terrain,Tileset biome dasar (perlu fix seam 4-5 biome),13,13,0,sheet
+Terrain,Set jalan 47-tile blob lengkap,13,0,13,set
+Terrain,Transisi antar-biome,17,0,17,pasangan
+Terrain,Tile animasi (air/lava/ombak/dll),13,0,13,set
+Terrain,Varian musim (11 biome x 4 musim),44,11,33,varian
+Terrain,Props ekstra per biome,312,80,232,objek
+Karakter,NPC unik (walk + portrait),30,9,21,NPC
+Karakter,Walk sheet NPC/MC bebas cacat arah,11,4,7,sheet
+Karakter,Combat sheet NPC companion,9,0,9,sheet
+Karakter,Animasi kerja/duduk/tidur NPC,9,0,9,set
+Karakter,Animasi alat pertanian MC,9,0,9,set
+Karakter,Sprite hamil berjalan,7,0,7,sheet
+Karakter,Sprite & portrait anak (bayi/balita/anak),3,0,3,tahap
+Portrait,Ekspresi (11 karakter x min 6),66,11,55,gambar
+Portrait,Portrait hamil (7 wanita dewasa),7,7,0,gambar
+Portrait,Ilustrasi cerita (CG),16,0,16,gambar
+Monster,Monster unik (13 biome x 2-3),32,7,25,jenis
+Monster,Boss utama,3,1,2,boss
+VFX,Baris efek 6 elemen x 8 (tanpa cacat),48,44,4,baris
+VFX,Baris grimoire,10,8,2,baris
+UI,Komponen UI inti & menu,35,13,22,komponen
+Title,Lapisan parallax + logo + burung,10,5,5,aset
+Audio,SFX dasar (battle/UI/gerak/sihir/buff),48,48,0,file
+Audio,Track musik (BGM),14,0,14,track
+Audio,Ambience & cuaca,10,0,10,track
+Audio,Blip suara dialog & SFX tani/romansa/Light-Dark,25,0,25,file
+Pipeline,Sheet RGBA PNG bersih siap-otomatis,80,4,76,sheet

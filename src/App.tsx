@@ -10,6 +10,7 @@ import { SpriteLightbox } from './components/SpriteLightbox';
 import { AudioLibrary } from './components/AudioLibrary';
 import { PromptLibrary } from './components/PromptLibrary';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
+import { WorldStructureView } from './components/WorldStructureView';
 import { downloadAllAssetsZip, type ZipProgress } from './utils/exportZip';
 
 type GalleryFilter = SpriteCategory | 'all';
@@ -85,6 +86,9 @@ export default function App() {
           </a>
 
           <nav className="hidden items-center gap-6 text-sm font-medium text-[#52525b] md:flex">
+            <a href="#structure" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              World Structure
+            </a>
             <a href="#sprites" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Sprites
             </a>
@@ -130,7 +134,7 @@ export default function App() {
                   Generated sprites and RPG audio archive
                 </h1>
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-[#52525b]">
-                  Seventy-seven curated sheets covering all 14 visual sections — heroes, 9 unique
+                  {GENERATED_SPRITES.length} curated sheets covering all 14 visual sections plus Paket 1 fixes — heroes, 9 unique
                   NPCs (Kael, Mira, Elara, Sera, Rhea, Darius, Lyra, Fiora, Rowan + maternity
                   portraits), combat casts, grimoire, 6 spell elements, enemy VFX, particles, all 7
                   base monsters &amp; boss Vharnox, starter house, 4 village shops, all 13 biomes,
@@ -240,7 +244,7 @@ export default function App() {
           {/* Full-width Metric Strip */}
           <div className="mt-12 grid grid-cols-2 gap-6 border-t border-[#e4e4e0] pt-8 md:grid-cols-4">
             <div>
-              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">77</p>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">{GENERATED_SPRITES.length}</p>
               <p className="mt-1 text-xs text-[#626269]">Generated image sheets</p>
             </div>
             <div>
@@ -258,6 +262,9 @@ export default function App() {
           </div>
         </section>
 
+        {/* Structured World Zones & Prefab Manifest */}
+        <WorldStructureView onSelectSprite={setSelectedSprite} />
+
         {/* Generated Sprites Showcase */}
         <section id="sprites" className="scroll-mt-20 border-t border-[#e4e4e0] py-16 lg:py-24">
           <div className="mx-auto max-w-[1200px] px-6 lg:px-8">
@@ -274,7 +281,7 @@ export default function App() {
               <div className="flex w-fit items-center gap-1 rounded-xl bg-[#edede8] p-1 overflow-x-auto max-w-full">
                 {(
                   [
-                    { id: 'all', label: 'All (77)' },
+                    { id: 'all', label: `All (${GENERATED_SPRITES.length})` },
                     { id: 'characters', label: 'Characters' },
                     { id: 'vfx', label: 'VFX & Magic' },
                     { id: 'monsters', label: 'Monsters' },
@@ -408,7 +415,7 @@ export default function App() {
       <footer className="border-t border-[#e4e4e0] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-6 text-xs text-[#626269] sm:flex-row sm:items-center lg:px-8">
           <span>RPG Asset Studio</span>
-          <span>77 asset sheets · 48 extracted WAV files · 14/14 visual sections</span>
+          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} extracted WAV files · 14/14 visual sections + Paket 1</span>
         </div>
       </footer>
 
