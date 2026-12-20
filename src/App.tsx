@@ -13,6 +13,7 @@ import { PromptLibrary } from './components/PromptLibrary';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
 import { WorldStructureView } from './components/WorldStructureView';
 import { AnimationPreviewer } from './components/AnimationPreviewer';
+import { NextStepsRoadmap } from './components/NextStepsRoadmap';
 import { downloadAllAssetsZip, type ZipProgress } from './utils/exportZip';
 
 type GalleryFilter = SpriteCategory | 'all';
@@ -426,27 +427,8 @@ export default function App() {
         {/* Prompt Catalog */}
         <PromptLibrary />
 
-        {/* Quiet Next-Batch Notes */}
-        <section id="notes" className="border-t border-[#e4e4e0] py-14">
-          <div className="mx-auto flex max-w-[1200px] flex-col gap-6 px-6 md:flex-row md:items-center md:justify-between lg:px-8">
-            <div className="max-w-2xl">
-              <h2 className="text-xl font-semibold tracking-tight text-[#161618]">
-                Ready for the next asset batch
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-[#52525b]">
-                Because up to six images can be generated per request, ask for the next set by
-                section number or element (for example, the remaining five magic elements, combat
-                cast sheets, NPCs, buildings, terrain tilesets, UI sheets, or title screen layers).
-              </p>
-            </div>
-            <a
-              href="#prompts"
-              className="inline-flex w-fit items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-white px-4 py-2.5 text-xs font-medium text-[#161618] transition-colors hover:border-[#161618]"
-            >
-              Review Remaining Prompts
-            </a>
-          </div>
-        </section>
+        {/* GitHub Handoff & Image Generation Checklist */}
+        <NextStepsRoadmap />
       </main>
 
       <footer className="border-t border-[#e4e4e0] py-8">
