@@ -4,22 +4,27 @@ Dokumen ringkas ini dipakai untuk melanjutkan **RPG Asset Studio** setelah di-pu
 
 ## Yang Sudah Selesai
 - **44/44 Potret Native 3:4 (Opsi A)** — 11 karakter × 4 ekspresi (`happy`, `blush`, `angry`, `sad`).
-- **11/11 Walk Sheet 4×4 Fixed** — MC Female/Male PNG + 9 NPC romansa/kota (`Kael`, `Mira`, `Elara`, `Sera`, `Rhea`, `Darius`, `Lyra`, `Fiora`, `Rowan`).
+- **11/11 Walk Sheet 4×4 Fixed + Keluarga** — MC Female/Male PNG, **MC Female Hamil 4×4**, **Player Child/Toddler 4×4**, **Buaian Bayi & Nursery Props 2×2** (`p1_baby_cradle_props`), 9 NPC romansa/kota.
 - **9/9 Companion Combat/Cast 4×4** — seluruh 9 companion sudah tersedia.
-- **6/6 Penduduk Desa (Non-Interactable)** — Grandpa, Grandma, Farmer, Market Woman, Town Guard, Child Boy (tanpa potret).
-- **Landmark, Desa & Farmstead** — Academy, Dungeon Gate, Dragon Lair, Guild, Cathedral, Dark Tower, Greenhouse, Town Hall, Plaza Fountain, Barn Day/Night, Farm Animals, 4-Season Crops, Farm Tools Icons & MC Tool Sheets.
-- **5/6 VFX Elemen Bebas Teks** — `Dark`, `Fire`, `Water`, `Wind`, `Earth` (semua pada latar `#000000` murni) + Grimoire, Enemy Attacks, Particles.
+- **12/12 Penduduk Desa (Non-Interactable)** — Grandpa, Grandma, Farmer, Market Woman, Town Guard, Child Boy, **Young Girl, Baker Woman** *(salin R4C4 → R4C2)*, **Fisherman, Lumberjack, Herbalist, Traveling Merchant** (tanpa potret).
+- **Landmark, Desa, Farmstead & Ground Tiles** — Academy, Dungeon Gate, Dragon Lair, Guild, Cathedral, Dark Tower, Greenhouse, **Portal Batu & Pos Penjaga** (`p1_landmark_portal_guardpost`), Town Hall, Plaza Fountain, Gerbang Desa & Jembatan (`p1_village_gate_bridges`), Barn Day/Night, Chicken Coop Day/Night (`p1_farm_coop_dn`), Farm Animals, 4-Season Crops, Farm Tools Icons, MC Tool Sheets, **Farmland Seamless Soil 2×2**, **Crystal Grove Flat Ground 2×2**, **Biome Transitions 3×1**, dan **16 Wilderness Interactive Props 4×4**.
+- **6/6 VFX Elemen Bebas Teks** — `Dark`, `Fire`, `Water v3` (siluet baris 6 bersih!), `Wind`, `Earth v3` (baris 8 bersih), dan `Light v3` (bebas teks) + `Boss Vharnox Danger Telegraphs` + Grimoire, Enemy Attacks, Particles.
+- **Monster & Props Dungeon** — 7 monster dasar + **Biome Monsters Pack (Sand Scorpion, Frost Golem, Bog Mire Toad)** (`p1_biome_monsters_pack`) + Boss Vharnox + **Props Dungeon 4×4** (`p1_dungeon_props_sheet`).
 - **Audio** — 1 BGM Desa Loop (MP3) + 48 SFX WAV.
-- **Animation Preview Studio** — preview animasi jalan (termasuk `All 4 Dirs` & `Flip H`), VFX (termasuk tombol `Download Alpha PNG`), dan monster/boss dengan slicer `Auto Bounds` berbasis valley detection.
+- **Animation Preview Studio** — 25 walk cycles (`All 4 Dirs` & `Flip H`), 10 sheet VFX (`Download Alpha PNG`), dan 9 monster/boss (`Auto Bounds`).
 
-## 1. Prioritas Image Generation (saat kuota pulih)
-- [ ] **Light VFX Clean (tanpa teks)** — gunakan `p1_dark_magic_vfx_fixed` + `p1_fire_magic_vfx_clean` sebagai referensi. Jangan masukkan `p1_light_magic_vfx_fixed` agar label teks tidak ikut terbawa.
-- [ ] **Earth VFX Row 8 Fix** — bersihkan kotak tanah cokelat pada baris 8 kol 1–4. *(Opsional)* rapikan siluet kecil di `Water` baris 6 kol 4–6 dan awan gelap di `Wind` baris 8 kol 1–4.
-- [ ] **Kandang Ayam (Flat-Front 3/4 Oblique)** — Day + Night searah Lumbung (`p1_farm_barn_day_night`). Versi isometrik lama sudah dihapus.
-- [ ] **Props Dungeon & Boss Telegraph** — pintu dungeon buka/tutup & sakelar, peti harta/jebakan/pilar terpisah, dan telegraph lingkaran merah boss.
-- [ ] **Gerbang Desa, Jembatan & Ground Tiles** — gerbang desa, jembatan kayu/batu, tile tanah farmland seamless kering/basah, autotile transisi antar-biome, flat ground Crystal Grove, serta pohon/batu/herbal terpisah.
-- [ ] **Sprite Hamil & Anak/Bayi** — walk cycle 4×4 di latar `#FF00FF` untuk fitur romansa menikah → punya anak.
-- [ ] *(Opsional)* Varian 4 musim bangunan/alam liar, monster tambahan (gurun/tundra/rawa), portal/pos penjaga, parallax `L1/L3/L5`, dan 21+ NPC tambahan menuju target 30 NPC.
+## 1. Status Image Generation
+- [x] **Light VFX Clean (tanpa teks)** — selesai (`p1_light_vfx_clean`).
+- [x] **Earth VFX Row 8 Fix** — selesai (`p1_earth_vfx_fixed`).
+- [x] **Water VFX Row 6 Polish** — selesai (`p1_water_vfx_polished`); siluet kecil terhapus bersih.
+- [x] **Kandang Ayam Flat-Front 3/4 Oblique** — selesai (`p1_farm_coop_dn`). *(Ditolak QA: percobaan compact isometrik dihapus).*
+- [x] **Props Dungeon & Boss Telegraph** — selesai (`p1_dungeon_props_sheet` & `p1_boss_telegraph_vfx`).
+- [x] **Gerbang Desa & Jembatan Kayu/Batu** — selesai (`p1_village_gate_bridges`).
+- [x] **Ground Tiles & Props Alam Liar** — selesai (`p1_farmland_dirt_seamless`, `p1_crystal_grove_flat_ground`, `p1_biome_transitions_autotile`, `p1_wild_props_sheet`).
+- [x] **Sprite MC Hamil, Toddler 4×4 & Buaian Bayi 2×2** — selesai (`p1_mc_female_pregnant_walk_4x4`, `p1_child_toddler_walk_4x4`, `p1_baby_cradle_props`).
+- [x] **Portal Rune, Pos Penjaga & Monster Biome** — selesai (`p1_landmark_portal_guardpost`, `p1_biome_monsters_pack`).
+- [ ] *(Opsional)* **Wind VFX Row 8 Polish** — percobaan edit masih menyisakan tile awan gelap (dihapus); `p1_wind_magic_vfx_clean` tetap aktif.
+- [ ] *(Opsional)* Varian 4 musim bangunan/alam liar, monster Volcanic/Crystal, pos penjaga flat-front, parallax `L1/L3/L5`, dan 21+ NPC tambahan menuju target 30 NPC.
 
 ## 2. Aturan Wajib Saat Generate Ulang
 1. Maksimal **6 `generate_image`** per prompt.
@@ -37,4 +42,4 @@ Dokumen ringkas ini dipakai untuk melanjutkan **RPG Asset Studio** setelah di-pu
 - [ ] Tambah BGM Title, Dungeon, dan Boss; ambience alam; dialog blip; serta SFX khusus elemen **Light** dan **Dark**.
 - [ ] Buat UI tombol `?`, kartu topik, dan input dialog **LLM**.
 - [ ] Pakai sprite Day + shader tint malam untuk rumah **Elara**, **Mira**, dan **Fiora**.
-- [ ] Catatan minor: **Lyra** walk (mirror baris 3 → 2 bila perlu), **Fiora** combat baris 2 kol 2–3, **Farmer** walk baris 4 kol 1, **Guard** walk baris 2 (tombak).
+- [ ] Catatan minor: **Child/Toddler** walk baris 3 kol 1 (mirror dari R2C1), **Lyra** walk (mirror baris 3 → 2 bila perlu), **Fiora** combat baris 2 kol 2–3, **Farmer** walk baris 4 kol 1, **Guard** walk baris 2 (tombak).

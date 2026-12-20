@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ArrowUpRight, Check, Download, Expand, FolderArchive, Loader2 } from 'lucide-react';
+import { ArrowUpRight, Check, Download, Expand, FolderArchive, Loader2, Search, X } from 'lucide-react';
 import {
   AUDIO_ASSETS,
   GENERATED_SPRITES,
@@ -20,6 +20,7 @@ type GalleryFilter = SpriteCategory | 'all';
 
 export default function App() {
   const [galleryFilter, setGalleryFilter] = useState<GalleryFilter>('all');
+  const [galleryQuery, setGalleryQuery] = useState<string>('');
   const [showLegacy, setShowLegacy] = useState<boolean>(false);
   const [selectedSprite, setSelectedSprite] = useState<GeneratedSprite | null>(null);
   const [audioTriggerId, setAudioTriggerId] = useState<string | null>(null);
@@ -35,9 +36,19 @@ export default function App() {
 
   const visibleSprites = useMemo(() => {
     const pool = showLegacy ? GENERATED_SPRITES : activeSprites;
-    if (galleryFilter === 'all') return pool;
-    return pool.filter((s) => s.category === galleryFilter);
-  }, [galleryFilter, showLegacy, activeSprites]);
+    const categoryPool =
+      galleryFilter === 'all' ? pool : pool.filter((s) => s.category === galleryFilter);
+    const q = galleryQuery.trim().toLowerCase();
+    if (!q) return categoryPool;
+    return categoryPool.filter(
+      (s) =>
+        s.title.toLowerCase().includes(q) ||
+        s.id.toLowerCase().includes(q) ||
+        s.filename.toLowerCase().includes(q) ||
+        s.subtitle.toLowerCase().includes(q) ||
+        s.section.toLowerCase().includes(q)
+    );
+  }, [galleryFilter, galleryQuery, showLegacy, activeSprites]);
 
   const featuredPortrait =
     GENERATED_SPRITES.find((s) => s.id === 'mc-female-portrait') ?? GENERATED_SPRITES[2];
@@ -146,10 +157,11 @@ export default function App() {
                   Generated sprites and RPG audio archive
                 </h1>
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-[#52525b]">
-                  {activeSprites.length} active sheets ({GENERATED_SPRITES.length} total with archive) covering heroes,
-                  9 unique NPCs, 6 ambient villagers, 44 native expression portraits, companion
-                  combats, grimoire, 6 spell elements, 7 base monsters &amp; boss Vharnox, farm &amp;
-                  village landmarks, 13 biomes, 8 modular UI kits, and title parallax — plus{' '}
+                  {activeSprites.length} active sheets ({GENERATED_SPRITES.length} total with archive) covering heroes
+                  (incl. pregnant &amp; toddler family sprites), 9 unique NPCs, 12 ambient villagers, 44 native
+                  expression portraits, companion combats, grimoire, 6 clean spell elements + Boss Telegraphs,
+                  10 monsters &amp; boss Vharnox, farm/village landmarks, dungeon props, seamless ground tiles,
+                  biome transitions, 16 wild props, 8 modular UI kits, and title parallax — plus{' '}
                   {AUDIO_ASSETS.length} audio files (1 looping Town BGM + 48 SFX).
                 </p>
               </div>
@@ -286,7 +298,11 @@ export default function App() {
               <div>
                 <p className="text-xs font-medium text-[#626269]">
                   Generated Art <span aria-hidden="true">·</span> Showing{' '}
-                  {showLegacy ? `all ${GENERATED_SPRITES.length} sheets including archive` : `${activeSprites.length} active sheets`}
+                  {galleryQuery.trim()
+                    ? `${visibleSprites.length} matching "${galleryQuery.trim()}"`
+                    : showLegacy
+                      ? `all ${GENERATED_SPRITES.length} sheets including archive`
+                      : `${activeSprites.length} active sheets`}
                 </p>
                 <h2 className="mt-1 text-3xl font-semibold tracking-tight text-[#161618]">
                   Sprite &amp; Portrait Gallery
@@ -344,7 +360,55 @@ export default function App() {
               </div>
             </div>
 
-            <div className="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+            {/* Quick-Search Bar */}
+            <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="relative w-full max-w-md">
+                <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-[#71717a]" />
+                <input
+                  type="text"
+                  value={galleryQuery}
+                  onChange={(e) => setGalleryQuery(e.target.value)}
+                  placeholder="Search assets by name or ID (e.g. villager, vfx, p1-farm)..."
+                  aria-label="Search sprites by name or ID"
+                  className="w-full rounded-xl border border-[#d4d4cf] bg-white py-2.5 pr-9 pl-10 text-sm text-[#161618] placeholder:text-[#71717a] transition-colors focus:border-[#161618] focus:outline-none"
+                />
+                {galleryQuery && (
+                  <button
+                    type="button"
+                    onClick={() => setGalleryQuery('')}
+                    aria-label="Clear search"
+                    className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-md p-1 text-[#71717a] hover:bg-[#f1f1ed] hover:text-[#161618] cursor-pointer"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
+              </div>
+              <p className="text-xs tabular-nums text-[#626269]">
+                {visibleSprites.length} {visibleSprites.length === 1 ? 'asset' : 'assets'} shown
+              </p>
+            </div>
+
+            {visibleSprites.length === 0 ? (
+              <div className="mt-10 rounded-2xl border border-dashed border-[#d4d4cf] bg-white px-6 py-14 text-center">
+                <p className="text-sm font-medium text-[#161618]">
+                  No sprites match &ldquo;{galleryQuery.trim()}&rdquo;
+                </p>
+                <p className="mt-1 text-xs text-[#626269]">
+                  Try searching by title, ID, filename, or switching the category/archive filter.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setGalleryQuery('');
+                    setGalleryFilter('all');
+                  }}
+                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-[#d4d4cf] bg-white px-3.5 py-2 text-xs font-medium text-[#161618] transition-colors hover:border-[#161618] cursor-pointer"
+                >
+                  Reset filters
+                </button>
+              </div>
+            ) : (
+            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
               {visibleSprites.map((sprite) => (
                 <article
                   key={sprite.id}
@@ -412,6 +476,7 @@ export default function App() {
                 </article>
               ))}
             </div>
+            )}
           </div>
         </section>
 
@@ -434,7 +499,7 @@ export default function App() {
       <footer className="border-t border-[#e4e4e0] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-6 text-xs text-[#626269] sm:flex-row sm:items-center lg:px-8">
           <span>RPG Asset Studio</span>
-          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files (1 BGM loop + 48 SFX) · 14/14 visual sections + Paket 1</span>
+          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files (1 BGM loop + 48 SFX) · 14/14 visual sections + Paket 1–5</span>
         </div>
       </footer>
 

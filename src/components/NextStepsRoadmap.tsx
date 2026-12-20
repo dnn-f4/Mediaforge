@@ -9,44 +9,15 @@ interface RoadmapItem {
 
 const IMAGE_GEN_TASKS: RoadmapItem[] = [
   {
-    title: 'Light VFX Clean (tanpa teks)',
+    title: 'Polish Wind VFX Baris 8 (Opsional)',
     detail:
-      'Generate ulang memakai p1_dark_magic_vfx_fixed + p1_fire_magic_vfx_clean sebagai referensi (jangan masukkan sheet Light lama agar teks tidak ikut terbawa).',
-    priority: 'Prioritas',
-  },
-  {
-    title: 'Earth VFX Row 8 & Polish VFX',
-    detail:
-      'Bersihkan kotak tanah cokelat pada Earth v2 baris 8 kol 1–4. Opsional: hapus siluet kecil di Water baris 6 kol 4–6 dan awan gelap di Wind baris 8.',
-    priority: 'Prioritas',
-  },
-  {
-    title: 'Kandang Ayam Flat-Front 3/4 Oblique',
-    detail:
-      'Day + Night searah Lumbung (referensi: p1_farm_barn_day_night). Hindari sudut diagonal/isometrik.',
-    priority: 'Penting',
-  },
-  {
-    title: 'Props Dungeon & Boss Telegraph',
-    detail:
-      'Pintu buka/tutup + sakelar, peti harta/jebakan/pilar terpisah, dan lingkaran bahaya merah multi-fase boss.',
-    priority: 'Penting',
-  },
-  {
-    title: 'Gerbang Desa, Jembatan & Ground Tiles',
-    detail:
-      'Gerbang desa, jembatan kayu/batu, farmland dirt seamless kering/basah, autotile transisi antar-biome, flat ground Crystal Grove, serta pohon/batu/herbal terpisah.',
-    priority: 'Penting',
-  },
-  {
-    title: 'Sprite Hamil & Anak/Bayi',
-    detail: 'Melengkapi fitur romansa menikah hingga punya anak (4×4 walk di #FF00FF).',
-    priority: 'Penting',
+      'Water v3 sudah bersih! Percobaan edit Wind masih menyisakan tile awan gelap (dihapus); versi v2 tetap aktif.',
+    priority: 'Opsional',
   },
   {
     title: 'Ekspansi Opsional',
     detail:
-      'Varian 4 musim bangunan/alam liar, monster tambahan (gurun/tundra/rawa), portal/pos penjaga, parallax L1/L3/L5, dan 21+ NPC menuju target 30 NPC.',
+      'Varian 4 musim bangunan/alam liar, monster Volcanic/Crystal, pos penjaga flat-front, parallax L1/L3/L5, dan 21+ NPC menuju target 30 NPC.',
     priority: 'Opsional',
   },
 ];
@@ -98,14 +69,15 @@ const GODOT_AUDIO_TASKS: RoadmapItem[] = [
 
 const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps
 
-## 1. Prioritas Image Generation (saat kuota pulih)
-- [ ] **Light VFX Clean (tanpa teks)** — Referensi: \`p1_dark_magic_vfx_fixed\` + \`p1_fire_magic_vfx_clean\` (jangan pakai sheet Light lama agar label teks tidak ikut bocor).
-- [ ] **Earth VFX Row 8 & Polish** — Bersihkan petak tanah cokelat di baris 8 kol 1–4. Opsional: siluet kecil Water baris 6 kol 4–6 & awan gelap Wind baris 8.
-- [ ] **Kandang Ayam Flat-Front 3/4 Oblique** — Day + Night searah Lumbung (\`p1_farm_barn_day_night\`).
-- [ ] **Props Dungeon & Boss Telegraph** — Pintu buka/tutup + sakelar, peti harta/jebakan/pilar terpisah, lingkaran bahaya merah boss.
-- [ ] **Gerbang Desa, Jembatan & Ground Tiles** — Farmland dirt seamless, autotile antar-biome, flat ground Crystal Grove, pohon/batu/herbal terpisah.
-- [ ] **Sprite Hamil & Anak/Bayi** — Walk cycle 4×4 di latar \`#FF00FF\`.
-- [ ] *(Opsional)* Varian 4 musim, monster biome tambahan, portal/pos penjaga, parallax L1/L3/L5, 21+ NPC tambahan.
+## 1. Status Image Generation
+- [x] **Light, Earth & Water VFX Clean/Polish** — selesai (\`p1_light_vfx_clean\`, \`p1_earth_vfx_fixed\`, \`p1_water_vfx_polished\`).
+- [x] **Kandang Ayam Flat-Front 3/4 Oblique** — selesai (\`p1_farm_coop_dn\`, Day + Night).
+- [x] **Props Dungeon & Boss Telegraph** — selesai (\`p1_dungeon_props_sheet\` & \`p1_boss_telegraph_vfx\`).
+- [x] **Gerbang Desa & Jembatan** — selesai (\`p1_village_gate_bridges\`).
+- [x] **Ground Tiles & Props Alam Liar** — selesai (\`p1_farmland_dirt_seamless\`, \`p1_crystal_grove_flat_ground\`, \`p1_biome_transitions_autotile\`, \`p1_wild_props_sheet\`).
+- [x] **MC Hamil, Toddler 4×4 & Buaian Bayi 2×2** — selesai (\`p1_mc_female_pregnant_walk_4x4\`, \`p1_child_toddler_walk_4x4\`, \`p1_baby_cradle_props\`).
+- [x] **Portal Rune, Pos Penjaga & Monster Biome** — selesai (\`p1_landmark_portal_guardpost\`, \`p1_biome_monsters_pack\`).
+- [ ] *(Opsional)* Wind VFX Row 8, varian 4 musim, monster Volcanic/Crystal, pos penjaga flat-front, parallax L1/L3/L5, 21+ NPC tambahan.
 
 ## 2. Aturan Generate & QA
 - Maksimal **6 \`generate_image\`** per request; jangan overwrite asset asli (masukkan ID lama ke \`LEGACY_SPRITE_IDS\`).
@@ -223,9 +195,11 @@ export function NextStepsRoadmap() {
             <div className="mt-6 border-t border-[#efefe9] pt-4 text-xs leading-relaxed text-[#52525b]">
               <p className="font-medium text-[#161618]">Status Kuota &amp; Selesai</p>
               <p className="mt-1">
-                44/44 potret Opsi A, 11/11 walk sheet fixed, 9/9 companion combat, 6/6 penduduk
-                desa, 5/6 VFX bebas teks (Fire, Water, Wind, Earth, Dark), serta BGM Desa loop
-                sudah lengkap.
+                Seluruh aset inti + ekspansi keluarga &amp; biome selesai! 44/44 potret Opsi A, 25
+                walk cycles (termasuk 12 penduduk desa), buaian bayi 2×2, 9/9 companion combat, 6/6
+                VFX bebas teks (Water v3, Earth v3, Light v3), Boss Telegraph, Dungeon Props, 10
+                monster, Portal Rune &amp; Pos Penjaga, Ground Tiles seamless, 16 Props Alam Liar,
+                dan BGM Desa loop siap.
               </p>
             </div>
           </div>

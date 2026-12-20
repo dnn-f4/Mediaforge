@@ -42,10 +42,11 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['temperate_meadow'],
     connectorRule:
       'Ditempatkan tepat di koordinat pusat seed (0,0). Wajib punya 4 jalan keluar (Utara → Pegunungan/Akademi, Timur → Hutan/Dungeon, Selatan → Pantai/Pertanian, Barat → Lahan Farm Player).',
-    readinessNote: '9/9 rumah NPC, 4 toko, Balai Desa, Air Mancur Plaza, Gazebo & 6 penduduk desa ambient (4×4 tanpa potret) siap.',
+    readinessNote: '9/9 rumah NPC, 4 toko, Balai Desa, Air Mancur Plaza, Gazebo, Gerbang Desa, Jembatan & 12 penduduk ambient siap.',
     assetIds: [
       'p1-village-town-hall',
       'p1-village-fountain',
+      'p1-village-gate-bridges',
       'p1-village-shops-oblique-v2',
       'p1-npc-houses-row1',
       'p1-npc-houses-row2',
@@ -60,9 +61,14 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-villager-market_woman-walk',
       'p1-villager-guard-walk',
       'p1-villager-child_boy-walk',
+      'p1-villager-child_girl-walk',
+      'p1-villager-baker_woman-walk',
+      'p1-villager-fisherman-walk',
+      'p1-villager-lumberjack-walk',
+      'p1-villager-herbalist-walk',
+      'p1-villager-merchant-walk',
     ],
     missingItems: [
-      { name: 'Gerbang Desa & Jembatan Kayu/Batu', priority: 'Penting', note: 'Penanda transisi ke biome luar' },
       { name: 'Varian 4 Musim Bangunan (Salju/Gugur)', priority: 'Opsional', note: 'Atap & pohon musiman' },
       { name: 'Tint Malam Konsisten (Elara, Mira, Fiora)', priority: 'Penting', note: 'Pakai Day sprite + shader tint malam' },
     ],
@@ -78,9 +84,11 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['farmland', 'temperate_meadow'],
     connectorRule:
       'Lot grid tetap berukuran terstruktur di sisi Barat/Selatan Pedesaan agar aman dari acakan biome. Tanah garapan memakai tile grid 1:1 dan terhubung langsung ke pintu rumah player.',
-    readinessNote: 'Rumah Player S1–S3, Lumbung (Day/Night), Ternak 4×3, Tanaman 4 Musim & Animasi Alat MC siap! Tinggal Kandang Ayam flat-front.',
+    readinessNote: 'Rumah Player S1–S3, Lumbung & Kandang Ayam (Day/Night), Farmland Dirt Seamless 2×2, Ternak 4×3, Tanaman 4 Musim & Animasi Alat MC siap!',
     assetIds: [
       'p1-farm-barn-day-night',
+      'p1-farm-coop-dn',
+      'p1-farmland-dirt-seamless',
       'p1-farm-animals-sheet',
       'p1-farm-crops-4seasons',
       'p1-farm-tools-icons',
@@ -94,8 +102,7 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-interior-house-shop',
     ],
     missingItems: [
-      { name: 'Kandang Ayam (Flat-Front 3/4 Oblique)', priority: 'Penting', note: 'Versi sebelumnya miring isometrik, perlu ulang searah Lumbung' },
-      { name: 'Tile Tanah Farmland Tanpa Bingkai', priority: 'Penting', note: 'Seamless kering/basah untuk autotile' },
+      { name: 'Kandang Ayam Siluet Rendah (Opsional)', priority: 'Opsional', note: 'p1_farm_coop_dn sudah flat-front Day/Night, namun bentuk atapnya mirip Lumbung' },
     ],
   },
   {
@@ -119,8 +126,11 @@ export const WORLD_ZONES: WorldZone[] = [
     ],
     connectorRule:
       'Dibangkitkan dengan FastNoiseLite (suhu + kelembapan + elevasi). Jarak minimum dari Desa: Hutan (ring 1), Rawa/Pantai/Pegunungan (ring 2), Gurun/Tundra/Crystal (ring 2–3), Volcanic (ring 3).',
-    readinessNote: 'Seluruh 13 biome dasar sudah ada tileset-nya; perlu autotile transisi & flat ground.',
+    readinessNote: '13 biome tileset + Transisi Biome (Grass↔Sand/Snow/Water), Flat Ground Crystal Grove & 16 Props Alam Liar (pohon/ore/herbal) siap!',
     assetIds: [
+      'p1-biome-transitions-autotile',
+      'p1-crystal-grove-flat-ground',
+      'p1-wild-props-sheet',
       'tileset-enchanted-forest',
       'tileset-sunbaked-desert',
       'tileset-snowy-tundra',
@@ -133,9 +143,6 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-base-tiles-repair',
     ],
     missingItems: [
-      { name: 'Autotile Transisi Antar-Biome', priority: 'Penting', note: 'Tepi rumput↔pasir, rumput↔salju, air' },
-      { name: 'Flat Ground Tile Crystal Grove', priority: 'Penting', note: 'Tanpa glow tengah agar tidak berpola kotak' },
-      { name: 'Props Interaktif (Pohon, Batu Tambang, Herbal)', priority: 'Penting', note: 'Sprite terpisah + animasi goyang/hancur' },
       { name: 'Varian 4 Musim Alam Liar', priority: 'Opsional', note: 'Daun gugur, salju, bunga semi' },
     ],
   },
@@ -150,10 +157,13 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['ancient_dungeon', 'underground_cave', 'ancient_ruins', 'volcanic_wasteland'],
     connectorRule:
       'Pintu masuk muncul dari POI Gerbang Dungeon / Gua. Generator BSP menyusun 6–10 ruang (Entrance → Combat → Loot/Trap → Key Room → Fixed Boss Arena Vharnox) dengan koridor minimal lebar 3 tile.',
-    readinessNote: '3 tileset ruang bawah tanah, 7 monster, Boss Vharnox, serta Gerbang Dungeon & Sarang Naga (Day/Night) sudah siap.',
+    readinessNote: '3 tileset ruang bawah tanah, 7 monster dasar + 3 monster biome (Gurun/Tundra/Rawa), Boss Vharnox, Props Dungeon 4×4 & Telegraph Bahaya Merah Boss sudah siap!',
     assetIds: [
       'p1-landmark-dungeon-gate',
       'p1-landmark-dragon-lair',
+      'p1-dungeon-props-sheet',
+      'p1-boss-telegraph-vfx',
+      'p1-biome-monsters-pack',
       'tileset-ancient-dungeon',
       'tileset-underground-cave',
       'tileset-ancient-ruins',
@@ -168,10 +178,7 @@ export const WORLD_ZONES: WorldZone[] = [
       'enemy-attack-vfx',
     ],
     missingItems: [
-      { name: 'Pintu Dungeon Buka/Tutup & Sakelar', priority: 'Penting', note: 'Gate ruang kunci & arena boss' },
-      { name: 'Peti Harta, Jebakan & Pilar Terpisah', priority: 'Penting', note: 'Props interaktif untuk variasi ruang BSP' },
-      { name: 'Monster Biome Tambahan (Gurun/Tundra/Rawa)', priority: 'Opsional', note: 'Agar tiap biome punya fauna unik' },
-      { name: 'Telegraph Merah/Lingkaran Bahaya Boss', priority: 'Penting', note: 'Shader/sprite khusus pola serangan multi-fase' },
+      { name: 'Monster Biome Tambahan (Volcanic/Crystal)', priority: 'Opsional', note: 'Gurun, Tundra, dan Rawa sudah terwakili di p1_biome_monsters_pack' },
     ],
   },
   {
@@ -185,19 +192,20 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['enchanted_forest', 'mountain_highlands', 'crystal_grove', 'volcanic_wasteland', 'ancient_ruins'],
     connectorRule:
       'Setiap world seed WAJIB menaruh 1× POI unik pada biome pasangannya dengan jarak minimum antar-POI (Akademi di ring 1 dekat Desa; Menara Gelap di Volcanic/Swamp; Portal Batu di Ruins/Crystal).',
-    readinessNote: 'Akademi Sihir, Guild Petualang, Katedral Suci, Menara Gelap, Rumah Kaca Sihir & Gazebo semuanya siap (Day/Night)!',
+    readinessNote: 'Akademi Sihir, Guild Petualang, Katedral Suci, Menara Gelap, Rumah Kaca Sihir, Gazebo, Portal Rune & Pos Penjaga siap!',
     assetIds: [
       'p1-landmark-magic-academy',
       'p1-landmark-adventurer-guild',
       'p1-landmark-cathedral',
       'p1-landmark-dark-tower',
       'p1-landmark-arcane-greenhouse',
+      'p1-landmark-portal-guardpost',
       'p1-landmarks-kael-s3-gazebo',
       'p1-npc-houses-row2',
       'grimoire-sheet',
     ],
     missingItems: [
-      { name: 'Portal Batu, Pos Penjaga & Kastil Kecil', priority: 'Opsional', note: 'Fast-travel antar biome & cerita akhir' },
+      { name: 'Pos Penjaga Flat-Front / Kastil Kecil (Opsional)', priority: 'Opsional', note: 'Portal sudah flat-front; menara pos penjaga sedikit angled 3/4' },
     ],
   },
   {
@@ -211,9 +219,12 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['temperate_meadow', 'farmland'],
     connectorRule:
       'Diregistrasikan ke NPC Registry tunggal: setiap NPC mengikat `home_building_id` (di Pedesaan), `schedule_slots` (pagi–malam per musim), `portrait_set` (neutral/happy/blush/angry/sad/pregnant), dan `companion_combat_id`.',
-    readinessNote: '11/11 walk sheet 4×4 bersih (2 MC + 9 NPC), 44/44 potret Opsi A, 9/9 companion combat 4×4 & 7/7 potret hamil LENGKAP!',
+    readinessNote: '11/11 walk sheet 4×4 + MC Hamil 4×4 + Toddler 4×4 + Buaian Bayi 2×2, 44/44 potret Opsi A, 9/9 companion combat & 7/7 potret hamil LENGKAP!',
     assetIds: [
       'p1-mc-female-walk-4x4-clean',
+      'p1-mc-female-pregnant-walk-4x4',
+      'p1-child-toddler-walk-4x4',
+      'p1-baby-cradle-props',
       'p1-mc-male-walk-4x4-clean',
       'mc-female-combat',
       'mc-male-combat',
@@ -299,8 +310,8 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-companion-fiora-combat-4x4',
     ],
     missingItems: [
-      { name: 'Sprite Hamil Berjalan & Sprite Anak/Bayi', priority: 'Penting', note: 'Fitur romansa menikah → punya anak' },
-      { name: '21+ NPC Tambahan & CG Kencan', priority: 'Opsional', note: 'Menuju target 30 NPC penuh' },
+      { name: 'Flip Horizontal Anak/Toddler Baris 3 Kol 1', priority: 'Opsional', note: 'R3C1 menghadap kiri saat slicing; mirror dari R2C1 untuk hadap kanan' },
+      { name: '21+ NPC Tambahan & CG Kencan', priority: 'Opsional', note: 'Menuju target 30 NPC penuh (buaian bayi sudah siap)' },
     ],
   },
   {
@@ -314,23 +325,22 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['all'],
     connectorRule:
       'Dimuat sekali sebagai singleton `VfxBank` (preload additive blend `#000000`) sehingga seluruh zona tempur (Alam Liar, Dungeon, Boss Arena) berbagi pool proyektil, area, buff, dan partikel yang sama.',
-    readinessNote: '5/6 elemen VFX sudah bebas label teks (Dark, Fire, Water, Wind, Earth); Light masih menunggu kuota gambar untuk versi bersih tanpa teks.',
+    readinessNote: '6/6 elemen VFX sudah bebas label teks dan berlatar #000000 murni (Fire, Water v3, Wind, Earth v3, Light v3, Dark) + Telegraph Boss Vharnox!',
     assetIds: [
       'grimoire-sheet',
       'p1-fire-magic-vfx-clean',
-      'p1-water-magic-vfx-clean',
+      'p1-water-vfx-polished',
       'p1-wind-magic-vfx-clean',
-      'p1-earth-magic-vfx-clean',
-      'p1-light-magic-vfx-fixed',
+      'p1-earth-vfx-fixed',
+      'p1-light-vfx-clean',
       'p1-dark-magic-vfx-fixed',
+      'p1-boss-telegraph-vfx',
       'enemy-attack-vfx',
       'particles-env-vfx',
     ],
     missingItems: [
-      { name: 'Redo Light VFX Bebas Teks', priority: 'Penting', note: 'p1_light_magic_vfx_fixed masih memiliki label teks di tiap baris (tertahan kuota harian)' },
-      { name: 'Hapus Kotak Latar di Earth Ultimate', priority: 'Penting', note: 'Baris 8 kol 1–4 pada Earth v2 masih membawa petak tanah cokelat' },
-      { name: 'Opsional: Bersihkan Siluet di Water Aura & Awan Wind', priority: 'Opsional', note: 'Water baris 6 kol 4–6 ada siluet kecil; Wind baris 8 kol 1–4 ada tile badai gelap' },
-      { name: 'Konversi VFX Hitam ke PNG Alpha/Additive', priority: 'Penting', note: 'Hilangkan noise JPEG 4:2:0 di latar hitam' },
+      { name: 'Opsional: Bersihkan Awan Gelap di Wind Baris 8', priority: 'Opsional', note: 'Percobaan edit Wind masih menyisakan tile awan gelap; versi v2 tetap aktif. Water v3 sudah bersih!' },
+      { name: 'Konversi VFX Hitam ke PNG Alpha/Additive', priority: 'Penting', note: 'Hilangkan noise JPEG 4:2:0 di latar hitam via Download Alpha PNG' },
     ],
   },
   {
