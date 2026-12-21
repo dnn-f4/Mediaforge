@@ -166,12 +166,12 @@ export default function App() {
                 </h1>
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-[#52525b]">
                   {activeSprites.length} active sheets ({GENERATED_SPRITES.length} total with archive) covering heroes
-                  &amp; family (7/7 pregnant walks, baby cradle, toddler + older child &amp; portrait), 9 unique NPCs,
-                  12 ambient villagers, 45 native portraits, companion combats, grimoire, 6 clean spell elements (Fire v3 Phoenix) +
+                  &amp; family (8/8 pregnant walks, baby cradle, toddler + older child &amp; portrait), 9 unique NPCs + 1 special random-spawn elf NPC (Mika),
+                  12 ambient villagers, 45 native portraits + 4 separate Mika expression portraits, companion combats, grimoire, 6 clean spell elements (Fire v3 Phoenix) +
                   Weather VFX + Boss Telegraphs, 14 monsters &amp; 3/3 bosses (Vharnox, Old Mossback, Lich Queen),
                   farm/village landmarks, 4-season village decor, dungeon props, seamless ground tiles, biome transitions,
                   16 wild props, crafting &amp; cooking icons, 16 true 4-dir rotatable props + 32 extra decor props, interactive Village Quest Board, 9 modular UI kits,
-                  Dual-MC Story CGs (#1/#2/#4 both Male &amp; Female MC), 9/9 Wedding CGs (FMC × Kael/Darius/Rowan, MMC × Mira/Elara/Sera/Rhea/Lyra/Fiora), 9/9 Wedding-Night CGs (PG-13 non-explicit, all pairings complete), and title parallax — plus {AUDIO_ASSETS.length} audio files (1 looping Town BGM + 48 SFX).
+                  Dual-MC Story CGs (#1/#2/#4 both Male &amp; Female MC + Mika First Encounter &amp; Newborn Family), 10/10 Wedding CGs (FMC × Kael/Darius/Rowan, MMC × Mira/Elara/Sera/Rhea/Lyra/Fiora/Mika), 10/10 Wedding-Night CGs (PG-13 non-explicit, all pairings complete), unique Blacksmith/Bakery/Guild interiors, 4 new biome road autotiles (Forest/Desert/Snow/Dungeon), and static v3 title screen — plus {AUDIO_ASSETS.length} audio files (1 looping Town BGM + 48 SFX) &amp; 7 procedural Web Audio synth loops.
                 </p>
               </div>
 
@@ -277,14 +277,18 @@ export default function App() {
           <div className="mt-12 grid grid-cols-2 gap-6 border-t border-[#e4e4e0] pt-8 md:grid-cols-4">
             <div>
               <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">{activeSprites.length}</p>
-              <p className="mt-1 text-xs text-[#626269]">Active sheets ({LEGACY_SPRITE_IDS.size} archived)</p>
+              <p className="mt-1 text-xs text-[#626269]">
+                {LEGACY_SPRITE_IDS.size > 0
+                  ? `Active sheets (${LEGACY_SPRITE_IDS.size} archived)`
+                  : 'Clean active sheets (0 duplicates)'}
+              </p>
             </div>
             <div>
               <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">{AUDIO_ASSETS.length}</p>
               <p className="mt-1 text-xs text-[#626269]">Audio files (1 BGM + 48 SFX)</p>
             </div>
             <div>
-              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">34</p>
+              <p className="font-display text-3xl font-bold tabular-nums text-[#161618]">60</p>
               <p className="mt-1 text-xs text-[#626269]">Live animated preview sheets</p>
             </div>
             <div>
@@ -514,7 +518,7 @@ export default function App() {
       <footer className="border-t border-[#e4e4e0] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-6 text-xs text-[#626269] sm:flex-row sm:items-center lg:px-8">
           <span>RPG Asset Studio</span>
-          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files (1 BGM loop + 48 SFX) · 14/14 visual sections + Paket 1–12</span>
+          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files + 7 Web Audio synth loops · 14/14 visual sections + Paket 1–15</span>
         </div>
       </footer>
 

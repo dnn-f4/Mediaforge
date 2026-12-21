@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Download, Pause, Play, Search, Volume2, VolumeX } from 'lucide-react';
+import { Download, Loader2, Pause, Play, Search, Volume2, VolumeX } from 'lucide-react';
 import {
   AUDIO_ASSETS,
   AUDIO_CATEGORIES,
@@ -8,6 +8,13 @@ import {
   type AudioCategory,
   formatBytes,
 } from '../data/assets';
+import {
+  SYNTH_TRACKS,
+  SynthPreviewPlayer,
+  downloadSynthTrackWav,
+  type SynthTrack,
+  type SynthTrackId,
+} from '../utils/synthAudio';
 
 interface AudioLibraryProps {
   externalTriggerId: string | null;
@@ -27,8 +34,12 @@ export function AudioLibrary({
   const [volume, setVolume] = useState(0.8);
   const [muted, setMuted] = useState(false);
   const [coverFailed, setCoverFailed] = useState(false);
+  const [synthActiveId, setSynthActiveId] = useState<SynthTrackId | null>(null);
+  const [synthLoadingId, setSynthLoadingId] = useState<SynthTrackId | null>(null);
+  const [synthDownloadingId, setSynthDownloadingId] = useState<SynthTrackId | null>(null);
 
   const audioRef = useRef<HTMLAudioElement | null>(null);
+  const synthPlayerRef = useRef<SynthPreviewPlayer | null>(null);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -50,13 +61,59 @@ export function AudioLibrary({
 
   useEffect(() => {
     const el = audioRef.current;
-    if (!el) return;
-    el.volume = muted ? 0 : volume;
+    if (el) el.volume = muted ? 0 : volume;
+    synthPlayerRef.current?.setVolume(muted ? 0 : volume);
   }, [volume, muted]);
+
+  useEffect(() => {
+    return () => {
+      synthPlayerRef.current?.stop();
+    };
+  }, []);
+
+  const toggleSynthTrack = async (track: SynthTrack) => {
+    if (!synthPlayerRef.current) {
+      synthPlayerRef.current = new SynthPreviewPlayer();
+    }
+    if (synthActiveId === track.id) {
+      synthPlayerRef.current.stop();
+      setSynthActiveId(null);
+      return;
+    }
+    // Pause file player when starting synth loop
+    if (audioRef.current && isPlaying) {
+      audioRef.current.pause();
+      setIsPlaying(false);
+    }
+    setSynthLoadingId(track.id);
+    try {
+      await synthPlayerRef.current.play(track, muted ? 0 : volume);
+      setSynthActiveId(track.id);
+    } catch {
+      setSynthActiveId(null);
+    } finally {
+      setSynthLoadingId(null);
+    }
+  };
+
+  const handleDownloadSynth = async (track: SynthTrack) => {
+    if (synthDownloadingId) return;
+    setSynthDownloadingId(track.id);
+    try {
+      await downloadSynthTrackWav(track);
+    } finally {
+      setSynthDownloadingId(null);
+    }
+  };
 
   const playAsset = (asset: AudioAsset) => {
     const el = audioRef.current;
     if (!el) return;
+
+    if (synthActiveId) {
+      synthPlayerRef.current?.stop();
+      setSynthActiveId(null);
+    }
 
     if (activeId === asset.id && isPlaying) {
       el.pause();
@@ -153,6 +210,84 @@ export function AudioLibrary({
               aria-label="Search sound effects"
               className="w-full rounded-lg border border-[#d4d4cf] bg-white py-2.5 pr-3 pl-9 text-sm text-[#161618] placeholder:text-[#71717a] focus:border-[#2563eb] focus:outline-none focus:ring-2 focus:ring-[#2563eb]/20"
             />
+          </div>
+        </div>
+
+        {/* Procedural Web Audio Synth BGM & Ambience Placeholders */}
+        <div className="mt-8 rounded-2xl border border-[#e4e4e0] bg-white p-5">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <h3 className="text-sm font-semibold text-[#161618]">
+                Procedural Synth BGM &amp; Weather Ambience (Web Audio API)
+              </h3>
+              <p className="text-xs text-[#626269]">
+                Temporary zero-external-asset loops for Title, Dungeon, Boss Vharnox, Romance Night, Rain, Wind &amp; Forest Night — play live or export as 44.1 kHz WAV.
+              </p>
+            </div>
+            <span className="shrink-0 rounded-md bg-[#eff6ff] px-2 py-1 text-[11px] font-medium text-[#2563eb] w-fit">
+              {SYNTH_TRACKS.length} Synth Loops
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-2.5 md:grid-cols-2">
+            {SYNTH_TRACKS.map((track) => {
+              const active = synthActiveId === track.id;
+              const loading = synthLoadingId === track.id;
+              const downloading = synthDownloadingId === track.id;
+              return (
+                <div
+                  key={track.id}
+                  className={`flex items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 transition-colors ${
+                    active
+                      ? 'border-[#2563eb] bg-[#f4f7ff]'
+                      : 'border-[#e4e4e0] bg-[#fafaf7] hover:bg-white'
+                  }`}
+                >
+                  <div className="flex min-w-0 items-center gap-3">
+                    <button
+                      type="button"
+                      onClick={() => toggleSynthTrack(track)}
+                      aria-label={`${active ? 'Stop' : 'Play'} ${track.name}`}
+                      className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border transition-colors cursor-pointer ${
+                        active
+                          ? 'border-[#2563eb] bg-[#2563eb] text-white'
+                          : 'border-[#d4d4cf] bg-white text-[#161618] hover:border-[#161618]'
+                      }`}
+                    >
+                      {loading ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : active ? (
+                        <Pause className="h-3.5 w-3.5" />
+                      ) : (
+                        <Play className="h-3.5 w-3.5 translate-x-0.5" />
+                      )}
+                    </button>
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-semibold text-[#161618]">
+                        {track.name}
+                      </p>
+                      <p className="truncate text-[11px] text-[#626269]">
+                        {track.kind} <span aria-hidden="true">·</span> {track.durationSec}s loop <span aria-hidden="true">·</span> {track.description}
+                      </p>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadSynth(track)}
+                    disabled={Boolean(synthDownloadingId)}
+                    title={`Export ${track.filename}`}
+                    className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[#d4d4cf] bg-white px-2.5 py-1.5 text-[11px] font-medium text-[#161618] hover:border-[#161618] disabled:opacity-50 cursor-pointer"
+                  >
+                    {downloading ? (
+                      <Loader2 className="h-3 w-3 animate-spin" />
+                    ) : (
+                      <Download className="h-3 w-3" />
+                    )}
+                    <span className="hidden sm:inline">WAV</span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
         </div>
 

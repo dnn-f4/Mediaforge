@@ -193,6 +193,39 @@ const DUAL_STORY_CGS: CgPair[] = [
   },
 ];
 
+const STANDALONE_EVENT_CGS: { label: string; subtitle: string; spriteId: string }[] = [
+  {
+    label: 'Story CG #3: Village Wedding at the Gazebo',
+    subtitle: 'Sunset lakeside rose ceremony',
+    spriteId: 'p1-story-cg-wedding-gazebo',
+  },
+  {
+    label: 'Story CG #5: Newborn Family Scene',
+    subtitle: 'Hearth-lit bedroom · Single cradle',
+    spriteId: 'p1-story-cg-newborn-family',
+  },
+  {
+    label: 'Story CG #6: Village Lantern Festival',
+    subtitle: 'Night sky lanterns & fountain date',
+    spriteId: 'p1-story-cg-village-lantern-festival',
+  },
+  {
+    label: 'Event CG: Mika First Encounter',
+    subtitle: 'Male MC × Mika · Crystal Grove',
+    spriteId: 'p1-cg-mika-first-encounter',
+  },
+  {
+    label: 'Family CG: Mika & Newborn Elf Baby',
+    subtitle: 'Male MC × Mika · Fireplace cradle',
+    spriteId: 'p1-cg-mika-newborn-family',
+  },
+  {
+    label: 'Cinematic CG: Mika Blossom Promise',
+    subtitle: 'Male MC × Mika · Close-up bokeh',
+    spriteId: 'p1-cg-mika-cinematic-closeup',
+  },
+];
+
 interface WeddingSlot {
   partner: string;
   role: string;
@@ -212,6 +245,7 @@ const WEDDINGS_MMC_X_FEMALE: WeddingSlot[] = [
   { partner: 'Rhea', role: 'Master Blacksmith', spriteId: 'p1-wedding-cg-mmc-rhea' },
   { partner: 'Lyra', role: 'Astronomer', spriteId: 'p1-wedding-cg-mmc-lyra' },
   { partner: 'Fiora', role: 'Boutique Tailor', spriteId: 'p1-wedding-cg-mmc-fiora' },
+  { partner: 'Mika', role: 'Wandering Elf Mage', spriteId: 'p1-wedding-cg-mmc-mika' },
 ];
 
 const HONEYMOON_FMC_X_MALE: WeddingSlot[] = [
@@ -227,6 +261,7 @@ const HONEYMOON_MMC_X_FEMALE: WeddingSlot[] = [
   { partner: 'Rhea', role: 'Head on shoulder · Hearth glow', spriteId: 'p1-honeymoon-cg-mmc-rhea' },
   { partner: 'Lyra', role: 'Foreheads touching · Starlit room', spriteId: 'p1-honeymoon-cg-mmc-lyra' },
   { partner: 'Fiora', role: 'Forehead kiss · Rose petals', spriteId: 'p1-honeymoon-cg-mmc-fiora' },
+  { partner: 'Mika', role: 'Holding hands · Moonlit canopy bed', spriteId: 'p1-honeymoon-cg-mmc-mika' },
 ];
 
 function isMagentaBgCandidate(r: number, g: number, b: number): boolean {
@@ -703,7 +738,7 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
               [
                 { id: 'rotatable', label: '4-Dir Props (16)' },
                 { id: 'decor', label: `Decor Props (${DECOR_ITEMS.length})` },
-                { id: 'cgs', label: 'Dual-MC & Weddings (9/9)' },
+                { id: 'cgs', label: 'All CGs & Weddings (10/10)' },
               ] as const
             ).map((t) => (
               <button
@@ -1089,6 +1124,41 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
               </div>
             </div>
 
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h3 className="text-lg font-semibold text-[#161618]">
+                  Story, Event &amp; Family CGs ({STANDALONE_EVENT_CGS.length}/{STANDALONE_EVENT_CGS.length} Ready)
+                </h3>
+                <p className="text-xs text-[#626269]">
+                  Gazebo, Newborn Family, Lantern Festival &amp; Mika special events
+                </p>
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {STANDALONE_EVENT_CGS.map((item) => {
+                  const sprite = findSprite(item.spriteId);
+                  return sprite ? (
+                    <button
+                      key={item.spriteId}
+                      type="button"
+                      onClick={() => onSelectSprite(sprite)}
+                      className="group overflow-hidden rounded-2xl border border-[#e4e4e0] bg-white text-left transition-colors hover:border-[#161618] cursor-pointer"
+                    >
+                      <img
+                        src={sprite.src}
+                        alt={item.label}
+                        referrerPolicy="no-referrer"
+                        className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <div className="px-4 py-3">
+                        <p className="text-sm font-semibold text-[#161618]">{item.label}</p>
+                        <p className="mt-0.5 text-xs text-[#626269]">{item.subtitle}</p>
+                      </div>
+                    </button>
+                  ) : null;
+                })}
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
               <div className="rounded-2xl border border-[#e4e4e0] bg-white p-6">
                 <div className="flex items-center gap-2">
@@ -1150,7 +1220,7 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                 <div className="flex items-center gap-2">
                   <Heart className="h-4 w-4 text-[#161618]" />
                   <h3 className="text-base font-semibold text-[#161618]">
-                    Male MC × Female NPCs ({WEDDINGS_MMC_X_FEMALE.filter((w) => w.spriteId).length}/6 Ready)
+                    Male MC × Female NPCs ({WEDDINGS_MMC_X_FEMALE.filter((w) => w.spriteId).length}/7 Ready)
                   </h3>
                 </div>
                 <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
@@ -1195,7 +1265,7 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
             <div className="space-y-4 pt-2">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <h3 className="text-lg font-semibold text-[#161618]">
-                  Wedding-Night CGs — PG-13 Non-Explicit (9/9 Ready)
+                  Wedding-Night CGs — PG-13 Non-Explicit (10/10 Ready)
                 </h3>
                 <p className="text-xs text-[#626269]">
                   Candlelit cottage bedroom · Modest evening wear · Tender romantic moments
@@ -1263,7 +1333,7 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                   <div className="flex items-center gap-2">
                     <Heart className="h-4 w-4 text-[#161618]" />
                     <h4 className="text-base font-semibold text-[#161618]">
-                      Male MC × Female NPCs ({HONEYMOON_MMC_X_FEMALE.filter((w) => w.spriteId).length}/6 Ready)
+                      Male MC × Female NPCs ({HONEYMOON_MMC_X_FEMALE.filter((w) => w.spriteId).length}/7 Ready)
                     </h4>
                   </div>
                   <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
