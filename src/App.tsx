@@ -13,6 +13,8 @@ import { PromptLibrary } from './components/PromptLibrary';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
 import { WorldStructureView } from './components/WorldStructureView';
 import { AnimationPreviewer } from './components/AnimationPreviewer';
+import { PropsRotationPreview } from './components/PropsRotationPreview';
+import { QuestBoard } from './components/QuestBoard';
 import { NextStepsRoadmap } from './components/NextStepsRoadmap';
 import { downloadAllAssetsZip, type ZipProgress } from './utils/exportZip';
 
@@ -53,7 +55,7 @@ export default function App() {
   const featuredPortrait =
     GENERATED_SPRITES.find((s) => s.id === 'mc-female-portrait') ?? GENERATED_SPRITES[2];
   const featuredFire =
-    GENERATED_SPRITES.find((s) => s.id === 'p1-fire-magic-vfx-clean') ?? GENERATED_SPRITES[4];
+    GENERATED_SPRITES.find((s) => s.id === 'p1-fire-magic-vfx-v3') ?? GENERATED_SPRITES[4];
 
   const handleDownloadAllZip = async () => {
     if (zipStatus === 'working') return;
@@ -115,6 +117,12 @@ export default function App() {
             <a href="#animations" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Animations
             </a>
+            <a href="#props-cgs" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Props &amp; CGs
+            </a>
+            <a href="#quests" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Quest Board
+            </a>
             <a href="#sprites" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Sprites
             </a>
@@ -158,11 +166,12 @@ export default function App() {
                 </h1>
                 <p className="mt-5 max-w-lg text-base leading-relaxed text-[#52525b]">
                   {activeSprites.length} active sheets ({GENERATED_SPRITES.length} total with archive) covering heroes
-                  (incl. pregnant &amp; toddler family sprites), 9 unique NPCs, 12 ambient villagers, 44 native
-                  expression portraits, companion combats, grimoire, 6 clean spell elements + Boss Telegraphs,
-                  10 monsters &amp; boss Vharnox, farm/village landmarks, dungeon props, seamless ground tiles,
-                  biome transitions, 16 wild props, 8 modular UI kits, and title parallax — plus{' '}
-                  {AUDIO_ASSETS.length} audio files (1 looping Town BGM + 48 SFX).
+                  &amp; family (7/7 pregnant walks, baby cradle, toddler + older child &amp; portrait), 9 unique NPCs,
+                  12 ambient villagers, 45 native portraits, companion combats, grimoire, 6 clean spell elements (Fire v3 Phoenix) +
+                  Weather VFX + Boss Telegraphs, 14 monsters &amp; 3/3 bosses (Vharnox, Old Mossback, Lich Queen),
+                  farm/village landmarks, 4-season village decor, dungeon props, seamless ground tiles, biome transitions,
+                  16 wild props, crafting &amp; cooking icons, 16 true 4-dir rotatable props + 32 extra decor props, interactive Village Quest Board, 9 modular UI kits,
+                  Dual-MC Story CGs (#1/#2/#4 both Male &amp; Female MC), 9/9 Wedding CGs (FMC × Kael/Darius/Rowan, MMC × Mira/Elara/Sera/Rhea/Lyra/Fiora), 9/9 Wedding-Night CGs (PG-13 non-explicit, all pairings complete), and title parallax — plus {AUDIO_ASSETS.length} audio files (1 looping Town BGM + 48 SFX).
                 </p>
               </div>
 
@@ -290,6 +299,12 @@ export default function App() {
 
         {/* Live Walk, VFX & Monster Animation Studio */}
         <AnimationPreviewer />
+
+        {/* Interactive Rotatable Props, Dual-MC CGs & Wedding Matrix */}
+        <PropsRotationPreview onSelectSprite={setSelectedSprite} />
+
+        {/* Dedicated Village Quest Board UI */}
+        <QuestBoard />
 
         {/* Generated Sprites Showcase */}
         <section id="sprites" className="scroll-mt-20 border-t border-[#e4e4e0] py-16 lg:py-24">
@@ -499,7 +514,7 @@ export default function App() {
       <footer className="border-t border-[#e4e4e0] py-8">
         <div className="mx-auto flex max-w-[1200px] flex-col items-start justify-between gap-2 px-6 text-xs text-[#626269] sm:flex-row sm:items-center lg:px-8">
           <span>RPG Asset Studio</span>
-          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files (1 BGM loop + 48 SFX) · 14/14 visual sections + Paket 1–5</span>
+          <span>{GENERATED_SPRITES.length} asset sheets · {AUDIO_ASSETS.length} audio files (1 BGM loop + 48 SFX) · 14/14 visual sections + Paket 1–12</span>
         </div>
       </footer>
 

@@ -9,15 +9,15 @@ interface RoadmapItem {
 
 const IMAGE_GEN_TASKS: RoadmapItem[] = [
   {
-    title: 'Polish Wind VFX Baris 8 (Opsional)',
+    title: 'Paket 12 Wedding-Night CGs (9/9 Lengkap!)',
     detail:
-      'Water v3 sudah bersih! Percobaan edit Wind masih menyisakan tile awan gelap (dihapus); versi v2 tetap aktif.',
-    priority: 'Opsional',
+      'Semua 9 pasangan lengkap dalam gaya PG-13 romantis non-eksplisit: FMC × Kael/Darius/Rowan (3/3) & MMC × Mira/Elara/Sera/Rhea/Lyra/Fiora (6/6).',
+    priority: 'Prioritas',
   },
   {
     title: 'Ekspansi Opsional',
     detail:
-      'Varian 4 musim bangunan/alam liar, monster Volcanic/Crystal, pos penjaga flat-front, parallax L1/L3/L5, dan 21+ NPC menuju target 30 NPC.',
+      'CG #5/#6 versi pasangan spesifik, Wind VFX baris 8, pos penjaga flat-front, parallax L1/L3/L5, ekspresi potret anak, dan NPC tambahan.',
     priority: 'Opsional',
   },
 ];
@@ -77,7 +77,15 @@ const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps
 - [x] **Ground Tiles & Props Alam Liar** — selesai (\`p1_farmland_dirt_seamless\`, \`p1_crystal_grove_flat_ground\`, \`p1_biome_transitions_autotile\`, \`p1_wild_props_sheet\`).
 - [x] **MC Hamil, Toddler 4×4 & Buaian Bayi 2×2** — selesai (\`p1_mc_female_pregnant_walk_4x4\`, \`p1_child_toddler_walk_4x4\`, \`p1_baby_cradle_props\`).
 - [x] **Portal Rune, Pos Penjaga & Monster Biome** — selesai (\`p1_landmark_portal_guardpost\`, \`p1_biome_monsters_pack\`).
-- [ ] *(Opsional)* Wind VFX Row 8, varian 4 musim, monster Volcanic/Crystal, pos penjaga flat-front, parallax L1/L3/L5, 21+ NPC tambahan.
+- [x] **Paket 5 Gameplay Lengkap** — selesai (\`p1_fire_magic_vfx_v3\`, \`p1_crafting_materials_gear_icons\`, \`p1_cooking_dishes_icons\`, \`p1_living_room_kitchen_furniture\`, \`p1_ui_crafting_quest_panels\`, \`p1_story_cg_dragon_awakening\`).
+- [x] **Paket 6 Romance, Biomes & Story** — selesai (\`p1_npc_elara_pregnant_walk_4x4\`, \`p1_npc_mira_pregnant_walk_4x4\`, \`p1_biome_monsters_volcanic_crystal_ruins\`, \`p1_story_cg_amnesia_awakening\`, \`p1_story_cg_wedding_gazebo\`, \`p1_weather_fx_overlay_sheet\`).
+- [x] **Paket 7 Complete Family & Bosses** — selesai: **7/7 Walk Hamil** (\`sera\`, \`rhea\`, \`lyra\` *Row 2 fixed!*, \`fiora\`) + **3/3 Boss Utama** (\`old_mossback\`, \`lich_queen\`).
+- [x] **Paket 8 Story CGs, Family & Seasons** — selesai: **Child Portrait**, **Older Child Walk 4×4**, **Story CG #4–#6** (Final Dragon Battle, Newborn Family, Lantern Festival), dan **4-Season Village Trees & Decor 4×4**.
+- [x] **Paket 9 Rotatable Props, Dual-MC CGs & Wedding** — selesai: **Rotatable Furniture Set 1 (4×4 F/R/B/L)**, **16 Extra Decor Props Variety 4×4**, **Dual-MC Story CG #1/#2/#4 (Male & Female MC)**, dan **Wedding CG: Female MC × Kael**.
+- [x] **Paket 10 Wedding CGs (Batch 2)** — selesai: **FMC × Male NPCs 3/3 lengkap** (Darius, Rowan) + **MMC × Mira, Elara, Sera, Rhea**.
+- [x] **Paket 11 Weddings (9/9) & Rotatable Props + Quest Board UI** — selesai: **MMC × Lyra & Fiora** (9/9 Wedding CGs lengkap!), **16 true 4-dir rotatable props** (Living, Bedroom/Kitchen, Outdoor, Workshop), **16 Extra Decor Props v2** (total 48!), dan **Village Quest Board UI** interaktif.
+- [x] **Paket 12 Wedding-Night CGs PG-13 (9/9 Lengkap!)** — selesai: **FMC × Kael, Darius, Rowan (3/3)** + **MMC × Mira, Elara, Sera, Rhea, Lyra, Fiora (6/6)**; seluruh adegan malam pertama romantis tanpa unsur eksplisit.
+- [ ] *(Opsional)* CG #5/#6 versi pasangan spesifik, pos penjaga flat-front, parallax L1/L3/L5, ekspresi potret anak, dan 21+ NPC tambahan.
 
 ## 2. Aturan Generate & QA
 - Maksimal **6 \`generate_image\`** per request; jangan overwrite asset asli (masukkan ID lama ke \`LEGACY_SPRITE_IDS\`).
