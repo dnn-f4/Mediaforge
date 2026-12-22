@@ -40,22 +40,22 @@ const DIR_LABELS = ['Front', 'Right', 'Back', 'Left'] as const;
 const ROTATABLE_SHEETS: Record<RotSheetId, { label: string; src: string; spriteId: string }> = {
   set1: {
     label: 'Living & Study',
-    src: '/src/assets/images/p1_rotatable_furniture_set1_1797788182755.jpg',
+    src: '/src/assets/images/p1_rotatable_furniture_set1_noshadow.png',
     spriteId: 'p1-rotatable-furniture-set1',
   },
   set2: {
     label: 'Bedroom & Kitchen',
-    src: '/src/assets/images/p1_rotatable_furniture_set2_1797788861589.jpg',
+    src: '/src/assets/images/p1_rotatable_furniture_set2_noshadow.png',
     spriteId: 'p1-rotatable-furniture-set2',
   },
   outdoor: {
     label: 'Outdoor & Garden',
-    src: '/src/assets/images/p1_rotatable_outdoor_decor_1797788860726.jpg',
+    src: '/src/assets/images/p1_rotatable_outdoor_decor_v2_noshadow.png',
     spriteId: 'p1-rotatable-outdoor-decor',
   },
   workshop: {
     label: 'Workshop & Crafting',
-    src: '/src/assets/images/p1_rotatable_workshop_props_1797788859617.jpg',
+    src: '/src/assets/images/p1_rotatable_workshop_props_v3_noshadow.png',
     spriteId: 'p1-rotatable-workshop-props',
   },
 };
@@ -100,17 +100,17 @@ interface DecorSheetItem {
 
 const DECOR_SHEET_SRCS: Record<DecorSheetId, { src: string; spriteId: string; label: string }> = {
   extra: {
-    src: '/src/assets/images/p1_extra_decor_props_variety_1797788182345.jpg',
+    src: '/src/assets/images/p1_extra_decor_props_variety_v3_noshadow.png',
     spriteId: 'p1-extra-decor-props-variety',
     label: 'Extra Decor Set 1',
   },
   extra2: {
-    src: '/src/assets/images/p1_extra_decor_props_variety_2_1797788861274.jpg',
+    src: '/src/assets/images/p1_extra_decor_props_variety_2_v2_noshadow.png',
     spriteId: 'p1-extra-decor-props-variety-2',
     label: 'Extra Decor Set 2',
   },
   classic: {
-    src: '/src/assets/images/p1_living_room_kitchen_furniture_1797784891229.jpg',
+    src: '/src/assets/images/p1_living_room_kitchen_furniture_v2_noshadow.png',
     spriteId: 'p1-living-room-kitchen-furniture',
     label: 'Classic House Furniture',
   },

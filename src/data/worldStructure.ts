@@ -42,9 +42,10 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['temperate_meadow'],
     connectorRule:
       'Ditempatkan tepat di koordinat pusat seed (0,0). Wajib punya 4 jalan keluar (Utara → Pegunungan/Akademi, Timur → Hutan/Dungeon, Selatan → Pantai/Pertanian, Barat → Lahan Farm Player).',
-    readinessNote: '9/9 rumah NPC, 4 toko, Balai Desa, Plaza, Gazebo, Gerbang, 4 varian rumah musiman, pohon 4 musim, cuaca FX, 4 template interior desa & tint malam shader (#7B89C4) siap.',
+    readinessNote: '9/9 rumah NPC, 4 toko, Balai Desa, Plaza, Gazebo, Gerbang, 4 varian rumah musiman, pohon 4 musim, cuaca FX, 6 template interior desa (termasuk Balai Desa & Toko Umum) & tint malam shader (#7B89C4) siap.',
     assetIds: [
       'p1-village-town-hall',
+      'p1-room-template-town-hall',
       'p1-village-fountain',
       'p1-village-gate-bridges',
       'p1-village-shops-oblique-v2',
@@ -57,6 +58,7 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-interior-house-shop',
       'p1-interior-blacksmith',
       'p1-interior-bakery',
+      'p1-room-template-general-store',
       'p1-room-template-blacksmith',
       'p1-room-template-bakery',
       'p1-room-template-tavern-inn',
@@ -77,7 +79,9 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-villager-herbalist-walk',
       'p1-villager-merchant-walk',
     ],
-    missingItems: [],
+    missingItems: [
+      { name: 'Template Interior Rumah NPC & Pos Penjaga', priority: 'Opsional', note: 'Bisa pakai ulang interior Rumah Player atau generate 1 template kamar NPC khusus + 1 template ruang Pos Penjaga' },
+    ],
   },
   {
     id: 'farm',
@@ -109,7 +113,9 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-interior-house-shop',
       'p1-room-template-player-house',
     ],
-    missingItems: [],
+    missingItems: [
+      { name: 'Animasi Memancing MC & SFX Farming', priority: 'Penting', note: 'Ikon 12 ikan & joran sudah siap; kurang sprite lempar/tarik pancing + SFX cangkul, siram, panen, dan splash air' },
+    ],
   },
   {
     id: 'wild_biomes',
@@ -132,7 +138,7 @@ export const WORLD_ZONES: WorldZone[] = [
     ],
     connectorRule:
       'Dibangkitkan dengan FastNoiseLite (suhu + kelembapan + elevasi). Jarak minimum dari Desa: Hutan (ring 1), Rawa/Pantai/Pegunungan (ring 2), Gurun/Tundra/Crystal (ring 2–3), Volcanic (ring 3).',
-    readinessNote: '13 biome tileset + Transisi Biome, Crystal Grove, 16 Props Alam Liar, pohon/dekor 4 musim, overlay cuaca & 2 paket monster biome siap!',
+    readinessNote: '13 biome tileset + Transisi Biome, Crystal Grove, 16 Props Alam Liar, 12 ikon ikan & 4 hewan ambient (kupu-kupu, burung, kunang-kunang, katak), pohon/dekor 4 musim, overlay cuaca & 2 paket monster biome siap!',
     assetIds: [
       'p1-biome-transitions-autotile',
       'p1-autotile-enchanted-forest',
@@ -140,6 +146,7 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-autotile-snowy-tundra',
       'p1-crystal-grove-flat-ground',
       'p1-wild-props-sheet',
+      'p1-fishing-fish-critters-icons',
       'p1-seasonal-trees-decor-4x4',
       'p1-weather-fx-overlay-sheet',
       'p1-biome-monsters-pack',
@@ -155,7 +162,9 @@ export const WORLD_ZONES: WorldZone[] = [
       'tileset-ancient-ruins',
       'p1-base-tiles-repair',
     ],
-    missingItems: [],
+    missingItems: [
+      { name: 'Autotile 8×8 untuk 7 Biome Tersisa', priority: 'Penting', note: 'Baru 5 biome punya autotile (meadow, forest, desert, snow, dungeon). Kurang: volcanic, swamp, beach, mountain, cave, crystal-grove, ancient-ruins' },
+    ],
   },
   {
     id: 'dungeon',
@@ -205,7 +214,7 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['enchanted_forest', 'mountain_highlands', 'crystal_grove', 'volcanic_wasteland', 'ancient_ruins'],
     connectorRule:
       'Setiap world seed WAJIB menaruh 1× POI unik pada biome pasangannya dengan jarak minimum antar-POI (Akademi di ring 1 dekat Desa; Menara Gelap di Volcanic/Swamp; Portal Batu di Ruins/Crystal).',
-    readinessNote: 'Akademi Sihir, Guild Petualang (+ Aldric & Clara), Katedral Suci, Menara Gelap, Rumah Kaca Sihir, Gazebo, Portal Rune, Pos Penjaga Flat-Front Day/Night & seluruh template interior landmark siap!',
+    readinessNote: 'Akademi Sihir, Guild Petualang (+ Aldric & Clara), Katedral Suci, Menara Gelap (+ Interior Sanctum), Rumah Kaca Sihir (+ Interior Conservatory), Gazebo, Portal Rune, Pos Penjaga Flat-Front Day/Night & 12 template interior siap!',
     assetIds: [
       'p1-landmark-magic-academy',
       'p1-room-template-magic-academy',
@@ -217,7 +226,9 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-landmark-cathedral',
       'p1-room-template-cathedral',
       'p1-landmark-dark-tower',
+      'p1-room-template-dark-tower',
       'p1-landmark-arcane-greenhouse',
+      'p1-room-template-greenhouse',
       'p1-guardpost-watchtower-flat',
       'p1-landmark-portal-guardpost',
       'p1-landmarks-kael-s3-gazebo',
@@ -346,6 +357,8 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-npc-clara-guild-maid-walk-4x4',
     ],
     missingItems: [
+      { name: 'Potret Ekspresi Aldric, Clara & Anak', priority: 'Penting', note: 'MC & 9 romance NPC + Mika sudah lengkap (happy/blush/angry/sad); Aldric, Clara & Anak baru punya potret netral' },
+      { name: 'Sprite Aksi Hurt / Pingsan / Tidur & Memancing', priority: 'Penting', note: 'Untuk transisi KO di dungeon, tidur di kasur, dan aktivitas memancing' },
       { name: '20+ NPC Tambahan & CG Kencan', priority: 'Opsional', note: 'Ekspansi konten pasca-demo; inti 12 karakter utama + Guild NPC + 32 CG sudah lengkap' },
     ],
   },
@@ -387,7 +400,7 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['all'],
     connectorRule:
       'Lapisan HUD, kotak dialog LLM (potret kanan + papan nama + pilihan), spell wheel, serta bank SFX & BGM aktif lintas semua scene lewat autoload `AudioManager` dan `UiTheme`.',
-    readinessNote: 'Logo Aetheria Compact, Title BG v3, VFX cahaya/kelopak title, 14 modul UI (termasuk Crafting/Quest, LLM Dialogue Kit & 64 ikon tambahan Menu/Stats/Map/Controls), 6 Pixel Font lokal SIL OFL (.ttf), 5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience Loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light & Dark (OpenGameArt CC0), dan 48 WAV SFX inti LENGKAP (total 67 audio)!',
+    readinessNote: 'Logo Aetheria Compact, Title BG v3, VFX cahaya/kelopak title, 16 modul UI (termasuk Crafting/Quest, LLM Dialogue Kit, Save/Options/Pause/Victory Kit, 64 ikon UI & 16 ikon ikan/hewan), 6 Pixel Font lokal SIL OFL (.ttf), dan bank audio inti!',
     assetIds: [
       'p1-logo-aetheria-compact',
       'p1-title-screen-bg-v3',
@@ -397,6 +410,7 @@ export const WORLD_ZONES: WorldZone[] = [
       'ui-dialogue-icons-emotes',
       'p1-ui-llm-dialogue-kit',
       'p1-ui-crafting-quest-panels',
+      'p1-ui-system-panels-kit',
       'ui-hud-clock-gold',
       'ui-hud-bars-hotbar',
       'ui-inventory-panel',
@@ -406,6 +420,7 @@ export const WORLD_ZONES: WorldZone[] = [
       'p1-ui-stats-combat-status-icons',
       'p1-ui-map-guild-social-icons',
       'p1-ui-controls-action-badges',
+      'p1-fishing-fish-critters-icons',
     ],
     missingItems: [],
   },

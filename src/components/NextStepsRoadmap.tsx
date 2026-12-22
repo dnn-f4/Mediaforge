@@ -9,15 +9,27 @@ interface RoadmapItem {
 
 const IMAGE_GEN_TASKS: RoadmapItem[] = [
   {
-    title: 'Paket 16–18 Visual Lengkap!',
+    title: 'Paket 16–20 Visual & UI Lengkap!',
     detail:
-      'Template interior (8/8 bangunan), Guild NPC (Aldric & Clara), rumah 4 musim, kandang ayam siluet rendah, pos penjaga flat-front, parallax L1/L3/L5 + burung, UI dialog LLM ("?", kartu topik, input bar), dan Wind VFX v3 Row 8 bersih selesai.',
+      '12 template interior (termasuk Balai Desa, Toko Umum, Menara Gelap & Rumah Kaca), 64 ikon UI tambahan, 16 ikon ikan & hewan ambient, panel Save/Load/Options/Pause/Victory, Guild NPC, rumah 4 musim, UI LLM, dan Wind VFX v3 selesai.',
     priority: 'Prioritas',
   },
   {
-    title: 'Ekspansi Pasca-Demo (Opsional)',
+    title: '7 Biome Autotile 8×8 Tersisa',
     detail:
-      '20+ NPC ambient tambahan dan variasi CG kencan spesifik pasangan bila ingin memperluas dunia melampaui inti 12 karakter + Guild.',
+      'Baru 5 biome punya autotile (meadow, forest, desert, snow, dungeon). Masih kurang: volcanic, swamp, beach, mountain, cave, crystal-grove, dan ancient-ruins.',
+    priority: 'Penting',
+  },
+  {
+    title: 'Ekspresi Guild & Animasi Aksi Tambahan',
+    detail:
+      'Potret ekspresi (happy/blush/angry/sad) untuk Aldric, Clara & Anak; animasi hurt/pingsan/tidur & memancing untuk MC.',
+    priority: 'Penting',
+  },
+  {
+    title: 'Interior Pos Penjaga, Rumah NPC & Ekspansi',
+    detail:
+      'Template interior khusus Pos Penjaga & rumah NPC (bisa pakai ulang interior Rumah Player), plus 20+ NPC/CG kencan pasca-demo.',
     priority: 'Opsional',
   },
 ];
@@ -46,50 +58,46 @@ const GENERATION_RULES: RoadmapItem[] = [
 
 const GODOT_AUDIO_TASKS: RoadmapItem[] = [
   {
-    title: 'Konversi VFX ke PNG Alpha',
-    detail: 'Pakai tombol Download Alpha PNG di Animation Preview Studio untuk menghilangkan noise JPEG di latar hitam.',
+    title: '6 Pixel Font Lokal SIL OFL (.ttf) Siap!',
+    detail: 'Silkscreen (Reg/Bold), Press Start 2P, VT323, DotGothic16 & Pixelify Sans sudah dibundel & masuk ZIP. Di Godot 4 set Antialiasing = None.',
     priority: 'Prioritas',
   },
   {
-    title: 'Bank Audio Lengkap (67 File)',
-    detail: '5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light/Dark (OpenGameArt CC0) & 48 WAV SFX inti siap diputar.',
+    title: '5 BGM Loops Siap di Disk (CC0)',
+    detail: 'Adoni Cipher Town Theme tetap aman + 4 track dungeon/spooky/battle/boss di community_cc0/BGM_Music/ sudah dipulihkan, lolos uji ffprobe, dan masuk paket ZIP.',
     priority: 'Prioritas',
   },
   {
-    title: 'Integrasi UI Dialog LLM & Tint Malam',
-    detail: 'Aset tombol "?", kartu topik, input quill bar & resep shader tint malam (#7B89C4) untuk rumah Elara, Mira, dan Fiora sudah masuk ke world_manifest.json.',
+    title: '12 SFX Farming, Cuaca, Pintu & Fanfare Siap!',
+    detail: 'Sudah ditambahkan: cangkul, siram, panen, cast/splash & gigitan pancing, pintu buka/tutup, rain loop, petir, jangkrik malam, fanfare level-up & lonceng pernikahan (total 79 file audio).',
     priority: 'Penting',
   },
   {
-    title: 'Sisa Teknis Kecil',
-    detail: 'Catatan minor: Fiora combat baris 2 kol 2–3, Farmer walk baris 4 kol 1, Guard walk baris 2 (tombak). Selalu cek build & tsc --noEmit setelah edit src/.',
-    priority: 'Opsional',
+    title: 'Konversi PNG Alpha & Sisa Teknis Minor',
+    detail: 'Konversi sheet #FF00FF/#000000 ke PNG transparan (tombol Download Alpha PNG) + slicing SpriteFrames/TileSet. Catatan minor: Lyra walk, Fiora combat B2K2–3, Farmer walk B4K1, Guard walk B2, Toddler flip R3C1.',
+    priority: 'Penting',
   },
 ];
 
-const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps
+const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps & Catatan Kekurangan
 
-## 1. Status Image Generation
-- [x] **Light, Earth & Water VFX Clean/Polish** — selesai (\`p1_light_vfx_clean\`, \`p1_earth_vfx_fixed\`, \`p1_water_vfx_polished\`).
-- [x] **Kandang Ayam Flat-Front 3/4 Oblique** — selesai (\`p1_farm_coop_dn\`, Day + Night).
-- [x] **Props Dungeon & Boss Telegraph** — selesai (\`p1_dungeon_props_sheet\` & \`p1_boss_telegraph_vfx\`).
-- [x] **Gerbang Desa & Jembatan** — selesai (\`p1_village_gate_bridges\`).
-- [x] **Ground Tiles & Props Alam Liar** — selesai (\`p1_farmland_dirt_seamless\`, \`p1_crystal_grove_flat_ground\`, \`p1_biome_transitions_autotile\`, \`p1_wild_props_sheet\`).
-- [x] **MC Hamil, Toddler 4×4 & Buaian Bayi 2×2** — selesai (\`p1_mc_female_pregnant_walk_4x4\`, \`p1_child_toddler_walk_4x4\`, \`p1_baby_cradle_props\`).
-- [x] **Portal Rune, Pos Penjaga & Monster Biome** — selesai (\`p1_landmark_portal_guardpost\`, \`p1_biome_monsters_pack\`).
-- [x] **Paket 5 Gameplay Lengkap** — selesai (\`p1_fire_magic_vfx_v3\`, \`p1_crafting_materials_gear_icons\`, \`p1_cooking_dishes_icons\`, \`p1_living_room_kitchen_furniture\`, \`p1_ui_crafting_quest_panels\`, \`p1_story_cg_dragon_awakening\`).
-- [x] **Paket 6 Romance, Biomes & Story** — selesai (\`p1_npc_elara_pregnant_walk_4x4\`, \`p1_npc_mira_pregnant_walk_4x4\`, \`p1_biome_monsters_volcanic_crystal_ruins\`, \`p1_story_cg_amnesia_awakening\`, \`p1_story_cg_wedding_gazebo\`, \`p1_weather_fx_overlay_sheet\`).
-- [x] **Paket 7 Complete Family & Bosses** — selesai: **7/7 Walk Hamil** (\`sera\`, \`rhea\`, \`lyra\` *Row 2 fixed!*, \`fiora\`) + **3/3 Boss Utama** (\`old_mossback\`, \`lich_queen\`).
-- [x] **Paket 8 Story CGs, Family & Seasons** — selesai: **Child Portrait**, **Older Child Walk 4×4**, **Story CG #4–#6** (Final Dragon Battle, Newborn Family, Lantern Festival), dan **4-Season Village Trees & Decor 4×4**.
-- [x] **Paket 9 Rotatable Props, Dual-MC CGs & Wedding** — selesai: **Rotatable Furniture Set 1 (4×4 F/R/B/L)**, **16 Extra Decor Props Variety 4×4**, **Dual-MC Story CG #1/#2/#4 (Male & Female MC)**, dan **Wedding CG: Female MC × Kael**.
-- [x] **Paket 10 Wedding CGs (Batch 2)** — selesai: **FMC × Male NPCs 3/3 lengkap** (Darius, Rowan) + **MMC × Mira, Elara, Sera, Rhea**.
-- [x] **Paket 11 Weddings (9/9) & Rotatable Props + Quest Board UI** — selesai: **MMC × Lyra & Fiora** (9/9 Wedding CGs lengkap!), **16 true 4-dir rotatable props** (Living, Bedroom/Kitchen, Outdoor, Workshop), **16 Extra Decor Props v2** (total 48!), dan **Village Quest Board UI** interaktif.
-- [x] **Paket 12 Wedding-Night CGs PG-13 (10/10 Lengkap termasuk Mika!)** — seluruh adegan malam pertama romantis non-eksplisit.
-- [x] **Paket 16–17 Interior Room Templates & Guild NPCs** — 8/8 template interior siap pakai + NPC Aldric (Ketua Guild) & Clara (Maid).
-- [x] **Paket 18 Struktur Dunia Lengkap** — selesai (\`p1_village_houses_4seasons\`, \`p1_farm_coop_low_dn\`, \`p1_guardpost_watchtower_flat\`, \`p1_ui_llm_dialogue_kit\`, \`p1_wind_magic_vfx_v3\`).
-- [ ] *(Ekspansi Opsional)* 20+ NPC tambahan & CG kencan pasca-demo.
+## 1. Status Image Generation & Aset Selesai
+- [x] **Light, Earth, Water & Wind VFX Clean (6/6)** — latar #000000 murni tanpa teks.
+- [x] **Rumah, Farm & Landmark (Shadow-Cleaned)** — termasuk 10 bangunan desa & landmark tanpa bayangan ungu kotak.
+- [x] **Paket 5–12 Gameplay, Keluarga, Boss & 32 CG** — 8/8 walk hamil, buaian bayi, 3/3 Boss, 48 dekor/rotatable props, 10/10 Wedding CG, 10/10 Wedding-Night CG PG-13.
+- [x] **Paket 16–18 Guild NPCs & Struktur Dunia** — Aldric & Clara, rumah 4 musim, kandang ayam rendah, pos penjaga flat-front, UI LLM dialog kit.
+- [x] **Paket 19 UI Icon Pack (64 ikon)** — Menu/System, Stats/Buff/Debuff, Minimap/Guild/Shop Pins, Controls/Currencies/Life Skills.
+- [x] **6 Pixel Font Lokal SIL OFL (.ttf)** — Silkscreen (Reg/Bold), Press Start 2P, VT323, DotGothic16, Pixelify Sans (sudah masuk ZIP \`fonts/\`).
+- [x] **Paket 20 Game Completion** — \`p1_ui_system_panels_kit\` (Save/Load, Options, Pause, Victory/Game Over), \`p1_fishing_fish_critters_icons\` (12 ikan + 4 critters), + 4 interior baru (total **12 template interior**: Town Hall, General Store, Dark Tower, Greenhouse).
+- [x] **Audio Lengkap (79 file di disk)** — 5 BGM loops (Town Theme + 4 loop dungeon/battle/boss dipulihkan), 6 ambience (termasuk hujan, jangkrik malam, petir), 7 SFX farming/pancing/pintu, dan 2 fanfare (level-up & lonceng pernikahan).
 
-## 2. Aturan Generate & QA
+## 2. Catatan Hal yang Masih Kurang (Siap Dikerjakan Berikutnya)
+- [ ] **Autotile 8×8 untuk 7 Biome Tersisa:** \`volcanic-wasteland\`, \`misty-swamp\`, \`tropical-beach\`, \`mountain-highlands\`, \`underground-cave\`, \`crystal-grove\`, \`ancient-ruins\`.
+- [ ] **Potret Ekspresi Guild & Anak:** \`happy\`, \`blush\`, \`angry\`, \`sad\` untuk Aldric, Clara, dan Anak (baru netral).
+- [ ] **Animasi Aksi Tambahan MC:** sprite **hurt/pingsan/tidur** dan **lempar/tarik pancing**.
+- [ ] **Opsional:** Template interior Pos Penjaga & kamar NPC khusus, serta 20+ NPC/CG kencan pasca-demo.
+
+## 3. Aturan Generate & QA
 - Maksimal **6 \`generate_image\`** per request; jangan overwrite asset asli (masukkan ID lama ke \`LEGACY_SPRITE_IDS\`).
 - Selalu taruh template bersih tanpa teks/grid di \`ImagePaths[0]\`:
   - VFX 8×8: \`p1_dark_magic_vfx_fixed\`
@@ -99,11 +107,10 @@ const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps
 - Background: \`#FF00FF\` (karakter/monster/bangunan) dan \`#000000\` murni (VFX).
 - Hapus file hasil yang gagal/miring/bocor teks sebelum mendaftarkan ke \`src/data/assets.ts\` dan \`src/data/worldStructure.ts\`.
 
-## 3. Audio, VFX Alpha & Integrasi Godot 4
-- [ ] Konversi sheet VFX hitam ke PNG transparan via tombol **Download Alpha PNG** di Animation Preview Studio.
-- [x] Resep shader tint malam (\`#7B89C4\`) & aturan flip_h Toddler R3C1 tercatat di \`world_manifest.json\`.
-- [x] UI tombol \`?\`, kartu topik & input quill bar sudah siap.
-- [x] **Audio CC0 OpenGameArt Lengkap (67 file)** — 5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience Loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light/Dark + 48 WAV SFX inti (kredit di \`CREDITS_CC0.md\`).
+## 4. Integrasi Teknis Godot 4
+- [ ] Konversi batch sheet \`#FF00FF\`/\`#000000\` ke PNG transparan + slicing \`SpriteFrames\` / \`TileSet\`.
+- [x] Resep shader tint malam (\`#7B89C4\`) & aturan \`flip_h\` Toddler R3C1 tercatat di \`world_manifest.json\`.
+- [ ] Setting font pixel di Godot 4: **Antialiasing = None**, **Subpixel = Disabled**, **Hinting = None**.
 - [ ] Cek minor: Lyra walk (mirror baris 3 → 2), Fiora combat baris 2 kol 2–3, Farmer walk baris 4 kol 1, Guard walk baris 2.
 `;
 

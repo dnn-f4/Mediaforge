@@ -1,18 +1,31 @@
-# Community CC0 Audio Credits (OpenGameArt.org)
+# Community & Original CC0 Audio Credits
 
-All audio files in this folder are sourced from **OpenGameArt.org** under **CC0 (Public Domain)**.
-No audio in this directory was synthesized or generated automatically.
+All audio files in this folder are licensed under **CC0 (Public Domain)**.
+Original ambience, dialogue, and magic SFX remain sourced from **OpenGameArt.org**.
+The restored `BGM_Music/` loops and new weather/farming/door/fanfare SFX were procedurally synthesized in-house (stereo 44.1 kHz, original CC0) to resolve missing files without external dependencies.
 
-## BGM Music (`BGM_Music/`)
-- `dungeon_ambience_yd.ogg` — *Dungeon Ambience* by **yd** (CC0) — https://opengameart.org/content/dungeon-ambience
-- `spooky_dungeon_yps.mp3` — *Spooky Dungeon* by **You're Perfect Studio** (CC0 / OGA-BY 3.0 / CC-BY 4.0) — https://opengameart.org/content/spooky-dungeon
-- `battle_theme_a_cynicmusic.mp3` — *Battle Theme A* by **cynicmusic** (CC0) — https://opengameart.org/content/battle-theme-a
-- `boss_battle_cleytonrx.mp3` — *Boss Battle Theme* by **CleytonKauffman** (CC0) — https://opengameart.org/content/boss-battle-theme
+## BGM Music (`BGM_Music/` — Restored Procedural CC0 Loops)
+- `dungeon_ambience_yd.ogg` — *Dungeon Ambience Loop* (24s seamless Ogg Vorbis, original procedural CC0; replaces missing file)
+- `spooky_dungeon_yps.mp3` — *Spooky Dungeon Loop* (24s seamless MP3 128k, original procedural CC0; replaces missing file)
+- `battle_theme_a_cynicmusic.mp3` — *Battle Theme A Loop* (148 BPM seamless MP3 128k, original procedural CC0; replaces missing file)
+- `boss_battle_cleytonrx.mp3` — *Boss Battle Theme Loop* (160 BPM seamless MP3 128k, original procedural CC0; replaces missing file)
 
 ## Ambience (`Ambience/`)
 - `forest_birds_loop.mp3` — *Park Ambiences (Birds, trimmed 60s MP3 96k)* by **Thimras** (CC0) — https://opengameart.org/content/park-ambiences
 - `gentle_wind_loop.mp3` — *Park Ambiences (Wind, trimmed 60s MP3 96k)* by **Thimras** (CC0) — https://opengameart.org/content/park-ambiences
 - `evil_temple_loop.ogg` — *Evil Temple Ambiance Loop* by **Brandon Morris** (CC0 / OGA-BY 3.0) — https://opengameart.org/content/evil-temple-ambiance-loop
+- `rain_loop.mp3` — *Cozy Rain Loop* (16s seamless MP3 96k, original procedural CC0)
+- `night_crickets_loop.mp3` — *Night Crickets Chorus Loop* (16s seamless MP3 96k, original procedural CC0)
+- `thunder_rumble.wav` — *Thunderclap & Rolling Rumble* (4.2s WAV, original procedural CC0)
+
+## Farming, Fishing & Door SFX (`Farming_World_SFX/` — Original Procedural CC0)
+- `hoe_till_soil.wav`, `watering_can_pour.wav`, `crop_harvest_pop.wav`
+- `fishing_splash_cast.wav`, `fishing_bite_reel.wav`
+- `door_open_wood.wav`, `door_close_wood.wav`
+
+## Milestone Fanfares (`Fanfare_SFX/` — Original Procedural CC0)
+- `fanfare_level_up.wav` — *Level-Up Arpeggio Fanfare* (2.15s WAV)
+- `fanfare_wedding_bells.wav` — *Cathedral Wedding Bells & Chime Bloom* (4.0s WAV)
 
 ## Dialogue Blip SFX (`Dialogue_SFX/`)
 - `blipUI1.wav`–`blipUI5.wav` — *5 Blip UI Sound Effects!* by **FunnyDude** (CC0) — https://opengameart.org/content/5-blip-ui-sound-effects

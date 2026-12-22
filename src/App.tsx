@@ -14,6 +14,7 @@ import { BUNDLED_FONTS } from './data/fonts';
 import { PromptLibrary } from './components/PromptLibrary';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
 import { WorldStructureView } from './components/WorldStructureView';
+import { VillageTemplatePlanner } from './components/VillageTemplatePlanner';
 import { AnimationPreviewer } from './components/AnimationPreviewer';
 import { PropsRotationPreview } from './components/PropsRotationPreview';
 import { QuestBoard } from './components/QuestBoard';
@@ -305,6 +306,9 @@ export default function App() {
 
         {/* Structured World Zones & Prefab Manifest */}
         <WorldStructureView onSelectSprite={setSelectedSprite} />
+
+        {/* Interactive Starter Village Master Plan & Layout Blueprint */}
+        <VillageTemplatePlanner onSelectSprite={setSelectedSprite} />
 
         {/* Live Walk, VFX & Monster Animation Studio */}
         <AnimationPreviewer />

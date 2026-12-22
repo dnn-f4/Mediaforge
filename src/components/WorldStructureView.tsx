@@ -89,6 +89,13 @@ export function WorldStructureView({ onSelectSprite }: WorldStructureViewProps) 
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
+            <a
+              href="#village-template"
+              className="inline-flex items-center gap-2 whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-[#f7f7f5] px-3.5 py-2 text-xs font-medium text-[#161618] transition-colors hover:border-[#161618]"
+            >
+              <MapPin className="h-3.5 w-3.5" />
+              Template Desa
+            </a>
             <button
               type="button"
               onClick={() => setShowTree((v) => !v)}
