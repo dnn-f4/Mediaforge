@@ -27,10 +27,10 @@ const CANVAS_H = 540;
 const MC_WALK_SRC = '/src/assets/images/p1_mc_female_walk_4x4_clean.png';
 
 // Compact boot-level collision hitbox (normalized to 16:9 canvas)
-const PLAYER_HALF_W = 0.015;
-const PLAYER_HALF_H = 0.011;
-const NPC_HALF_W = 0.018;
-const NPC_HALF_H = 0.014;
+const PLAYER_HALF_W = 0.012;
+const PLAYER_HALF_H = 0.010;
+const NPC_HALF_W = 0.016;
+const NPC_HALF_H = 0.012;
 
 const OWNER_NPC_BY_BUILDING: Record<string, { name: string; src: string }> = {
   shop_bakery: { name: 'Mira', src: '/src/assets/images/p1_npc_mira_walk_4x4_1797757813916.jpg' },
@@ -174,9 +174,79 @@ function overlapsBox(
   );
 }
 
+function overlapsEllipse(
+  px: number,
+  py: number,
+  halfW: number,
+  halfH: number,
+  b: { x: number; y: number; w: number; h: number }
+): boolean {
+  const cx = b.x + b.w / 2;
+  const cy = b.y + b.h / 2;
+  const rx = b.w / 2 + halfW * 0.85;
+  const ry = b.h / 2 + halfH * 0.85;
+  if (rx <= 0 || ry <= 0) return false;
+  const dx = (px - cx) / rx;
+  const dy = (py - cy) / ry;
+  return dx * dx + dy * dy < 1;
+}
+
+function pointInPoly(px: number, py: number, pts: [number, number][]): boolean {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const [xi, yi] = pts[i];
+    const [xj, yj] = pts[j];
+    const intersect =
+      yi > py !== yj > py && px < ((xj - xi) * (py - yi)) / (yj - yi + 1e-12) + xi;
+    if (intersect) inside = !inside;
+  }
+  return inside;
+}
+
+function overlapsPoly(
+  px: number,
+  py: number,
+  halfW: number,
+  halfH: number,
+  pts: [number, number][]
+): boolean {
+  if (pts.length < 3) return false;
+  // Check center + 4 corners of boot hitbox against polygon
+  if (
+    pointInPoly(px, py, pts) ||
+    pointInPoly(px - halfW, py - halfH, pts) ||
+    pointInPoly(px + halfW, py - halfH, pts) ||
+    pointInPoly(px - halfW, py + halfH, pts) ||
+    pointInPoly(px + halfW, py + halfH, pts)
+  ) {
+    return true;
+  }
+  return false;
+}
+
+function overlapsCollider(
+  px: number,
+  py: number,
+  halfW: number,
+  halfH: number,
+  c: InteriorCollider
+): boolean {
+  if (c.shape === 'poly' && c.points && c.points.length >= 3) {
+    return overlapsPoly(px, py, halfW, halfH, c.points);
+  }
+  const bx = c.x ?? 0;
+  const by = c.y ?? 0;
+  const bw = c.w ?? 0;
+  const bh = c.h ?? 0;
+  if (c.shape === 'ellipse') {
+    return overlapsEllipse(px, py, halfW, halfH, { x: bx, y: by, w: bw, h: bh });
+  }
+  return overlapsBox(px, py, halfW, halfH, { x: bx, y: by, w: bw, h: bh });
+}
+
 /**
  * Resolves smooth 2D movement with axis-separated sliding against outer room walls,
- * solid furniture/door barriers, and the room owner NPC.
+ * shape-matched furniture/door barriers (rect, ellipse, poly), and the room owner NPC.
  */
 function moveWithCollision(
   oldX: number,
@@ -197,9 +267,9 @@ function moveWithCollision(
       return true;
     }
     for (const c of colliders) {
-      if (overlapsBox(nx, ny, PLAYER_HALF_W, PLAYER_HALF_H, c)) return true;
+      if (overlapsCollider(nx, ny, PLAYER_HALF_W, PLAYER_HALF_H, c)) return true;
     }
-    if (npcBox && overlapsBox(nx, ny, PLAYER_HALF_W, PLAYER_HALF_H, npcBox)) return true;
+    if (npcBox && overlapsEllipse(nx, ny, PLAYER_HALF_W, PLAYER_HALF_H, npcBox)) return true;
     return false;
   };
 
@@ -254,7 +324,7 @@ export function InteriorRoomModal({
     col: 0,
     moving: false,
   });
-  const targetRef = useRef<{ x: number; y: number } | null>(null);
+  const targetRef = useRef<{ x: number; y: number; exitOnArrive?: boolean } | null>(null);
   const stuckTimeRef = useRef(0);
   const exitingRef = useRef(false);
 
@@ -442,14 +512,15 @@ export function InteriorRoomModal({
             return;
           }
         } else if (targetRef.current) {
+          const wantExit = Boolean(targetRef.current.exitOnArrive);
           const dx = targetRef.current.x - p.x;
           const dy = targetRef.current.y - p.y;
           const dist = Math.hypot(dx, dy);
-          if (dist < 0.015) {
+          if (dist < 0.018) {
             targetRef.current = null;
             stuckTimeRef.current = 0;
             p.moving = false;
-            if (p.x >= ez.xMin && p.x <= ez.xMax && p.y >= ez.yMin) {
+            if (wantExit || (p.x >= ez.xMin && p.x <= ez.xMax && p.y >= ez.yMin)) {
               triggerExit();
               return;
             }
@@ -470,6 +541,10 @@ export function InteriorRoomModal({
             p.x = moved.x;
             p.y = moved.y;
             p.moving = actualDist > 0.0002;
+            if (wantExit && p.x >= ez.xMin && p.x <= ez.xMax && p.y >= ez.yMin) {
+              triggerExit();
+              return;
+            }
             if (moved.blocked && actualDist < 0.0005) {
               stuckTimeRef.current += dt;
               if (stuckTimeRef.current > 0.2) {
@@ -603,8 +678,8 @@ export function InteriorRoomModal({
 
                 ctx.save();
                 if (occ.isArch && mcBehind) {
-                  // Gentle RPG doorway fade so player silhouette remains readable behind tall front arch
-                  ctx.globalAlpha = 0.86;
+                  // Smooth cutaway transparency so player remains crisp behind a door leaf
+                  ctx.globalAlpha = 0.56;
                 }
                 ctx.drawImage(roomCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
                 ctx.restore();
@@ -632,7 +707,7 @@ export function InteriorRoomModal({
           );
           ctx.setLineDash([]);
 
-          // Colliders
+          // Shape-matched colliders (rect, ellipse, poly)
           for (const c of config.colliders) {
             const fill =
               c.kind === 'wall'
@@ -645,8 +720,32 @@ export function InteriorRoomModal({
             ctx.fillStyle = fill;
             ctx.strokeStyle = stroke;
             ctx.lineWidth = 1.5;
-            ctx.fillRect(c.x * CANVAS_W, c.y * CANVAS_H, c.w * CANVAS_W, c.h * CANVAS_H);
-            ctx.strokeRect(c.x * CANVAS_W, c.y * CANVAS_H, c.w * CANVAS_W, c.h * CANVAS_H);
+            if (c.shape === 'poly' && c.points && c.points.length >= 3) {
+              ctx.beginPath();
+              c.points.forEach(([px, py], i) => {
+                if (i === 0) ctx.moveTo(px * CANVAS_W, py * CANVAS_H);
+                else ctx.lineTo(px * CANVAS_W, py * CANVAS_H);
+              });
+              ctx.closePath();
+              ctx.fill();
+              ctx.stroke();
+            } else if (c.shape === 'ellipse') {
+              const bx = (c.x ?? 0) * CANVAS_W;
+              const by = (c.y ?? 0) * CANVAS_H;
+              const bw = (c.w ?? 0) * CANVAS_W;
+              const bh = (c.h ?? 0) * CANVAS_H;
+              ctx.beginPath();
+              ctx.ellipse(bx + bw / 2, by + bh / 2, bw / 2, bh / 2, 0, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.stroke();
+            } else {
+              const bx = (c.x ?? 0) * CANVAS_W;
+              const by = (c.y ?? 0) * CANVAS_H;
+              const bw = (c.w ?? 0) * CANVAS_W;
+              const bh = (c.h ?? 0) * CANVAS_H;
+              ctx.fillRect(bx, by, bw, bh);
+              ctx.strokeRect(bx, by, bw, bh);
+            }
           }
 
           // 2.5D Y-sort split lines
@@ -696,17 +795,20 @@ export function InteriorRoomModal({
           ctx.restore();
         }
 
-        // PASS 4: Pulsing doorway exit mat indicator aligned to the room's real doorway
-        const matPulse = 0.52 + Math.sin(elapsed * 3.5) * 0.2;
+        // PASS 4: Clean pulsing doorway exit pill placed below the doormat (never covers WELCOME text!)
+        const matPulse = 0.72 + Math.sin(elapsed * 3.5) * 0.16;
         ctx.save();
         ctx.fillStyle = `rgba(255, 232, 165, ${matPulse.toFixed(3)})`;
+        ctx.strokeStyle = 'rgba(28, 20, 14, 0.55)';
+        ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.roundRect(CANVAS_W * ez.matX, CANVAS_H * ez.matY, CANVAS_W * ez.matW, 18, 6);
+        ctx.roundRect(CANVAS_W * ez.matX, CANVAS_H * ez.matY, CANVAS_W * ez.matW, 19, 9);
         ctx.fill();
-        ctx.fillStyle = 'rgba(28, 20, 14, 0.88)';
+        ctx.stroke();
+        ctx.fillStyle = 'rgba(28, 20, 14, 0.92)';
         ctx.font = 'bold 10px ui-sans-serif, system-ui, sans-serif';
         ctx.textAlign = 'center';
-        ctx.fillText('↓ Pintu Keluar', CANVAS_W * (ez.matX + ez.matW / 2), CANVAS_H * ez.matY + 12.5);
+        ctx.fillText('↓ Pintu Keluar', CANVAS_W * (ez.matX + ez.matW / 2), CANVAS_H * ez.matY + 13);
         ctx.textAlign = 'left';
         ctx.restore();
 
@@ -780,7 +882,21 @@ export function InteriorRoomModal({
     const rect = canvas.getBoundingClientRect();
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
+    const ez = config.exitZone;
+    const cb = ez.clickBox;
+    const clickedExitPill =
+      nx >= ez.matX && nx <= ez.matX + ez.matW && ny >= ez.matY && ny <= ez.matY + 0.05;
+    const clickedDoor =
+      cb && nx >= cb.x && nx <= cb.x + cb.w && ny >= cb.y && ny <= cb.y + cb.h;
     stuckTimeRef.current = 0;
+    if (clickedExitPill || clickedDoor) {
+      targetRef.current = {
+        x: (ez.xMin + ez.xMax) / 2,
+        y: Math.min(config.walkArea.yMax - PLAYER_HALF_H, ez.yMin + 0.015),
+        exitOnArrive: true,
+      };
+      return;
+    }
     targetRef.current = {
       x: Math.max(config.walkArea.xMin + PLAYER_HALF_W, Math.min(config.walkArea.xMax - PLAYER_HALF_W, nx)),
       y: Math.max(config.walkArea.yMin + PLAYER_HALF_H, Math.min(config.walkArea.yMax - PLAYER_HALF_H, ny)),

@@ -621,10 +621,9 @@ export const SPRITE_CROPS: Record<string, SpriteCropDef> = {
     day: { x0: 0.75, y0: 0.75, x1: 1.0, y1: 1.0 },
   },
   palm_tree: {
-    src: '/src/assets/images/tileset_tropical_beach_1797722482139.jpg',
-    assetId: 'tileset-tropical-beach',
-    day: { x0: 0.255, y0: 0.875, x1: 0.372, y1: 0.995 },
-    stripPurpleRim: true,
+    src: '/src/assets/images/p1_palm_tree_clean.png',
+    assetId: 'tileset-desert',
+    day: { x0: 0, y0: 0, x1: 1, y1: 1 },
   },
   // Seasonal Trees & Decor (4x4 shadow-cleaned!)
   tree_spring: {
@@ -1527,12 +1526,12 @@ function makeValleyPreset(): VillageTemplatePreset {
       { id: 'cg4', cropKey: 'wild_crystal_tree', fixed: true, x: 58, y: 39, scale: 3.0 },
       { id: 'cg5', cropKey: 'rose_arch', fixed: true, x: 51.8, y: 30.8, scale: 2.1 },
       // South Tropical Beach Palm Trees & Props!
-      { id: 'bp_p1', cropKey: 'palm_tree', fixed: true, x: 2, y: 37.5, scale: 2.9 },
-      { id: 'bp_p1b', cropKey: 'palm_tree', fixed: true, x: 11.5, y: 37.8, scale: 2.6 },
-      { id: 'bp_p2', cropKey: 'palm_tree', fixed: true, x: 16, y: 37.5, scale: 2.9 },
-      { id: 'bp_p3', cropKey: 'palm_tree', fixed: true, x: 24, y: 38, scale: 2.7 },
-      { id: 'bp_p4', cropKey: 'palm_tree', fixed: true, x: 37, y: 38, scale: 2.9 },
-      { id: 'bp_p5', cropKey: 'palm_tree', fixed: true, x: 39.2, y: 37.2, scale: 2.5 },
+      { id: 'bp_p1', cropKey: 'palm_tree', fixed: true, x: 2, y: 37.6, scale: 3.4 },
+      { id: 'bp_p1b', cropKey: 'palm_tree', fixed: true, x: 11.5, y: 37.9, scale: 3.0 },
+      { id: 'bp_p2', cropKey: 'palm_tree', fixed: true, x: 16, y: 37.6, scale: 3.5 },
+      { id: 'bp_p3', cropKey: 'palm_tree', fixed: true, x: 24, y: 38.0, scale: 3.2 },
+      { id: 'bp_p4', cropKey: 'palm_tree', fixed: true, x: 37, y: 38.0, scale: 3.4 },
+      { id: 'bp_p5', cropKey: 'palm_tree', fixed: true, x: 39.2, y: 37.4, scale: 2.9 },
       { id: 'bp_r1', cropKey: 'wild_reeds', fixed: true, x: 13, y: 32.5, scale: 1.5 },
       { id: 'bp_r2', cropKey: 'wild_reeds', fixed: true, x: 21, y: 32.5, scale: 1.5 },
       { id: 'bp_r3', cropKey: 'wild_reeds', fixed: true, x: 38, y: 32.5, scale: 1.5 },
