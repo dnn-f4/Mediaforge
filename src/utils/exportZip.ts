@@ -1,5 +1,6 @@
 import JSZip from 'jszip';
 import { AUDIO_ASSETS, AUDIO_COVER_URL, GENERATED_SPRITES } from '../data/assets';
+import { BUNDLED_FONTS, FONT_CREDITS_URL } from '../data/fonts';
 import { PROMPT_CATALOG } from '../data/prompts';
 
 export interface ZipProgress {
@@ -55,7 +56,8 @@ function buildReadme(failedPaths: string[]): string {
     `- sprites/world/      (${categoryCounts.world || 0} sheets)`,
     `- sprites/ui/         (${categoryCounts.ui || 0} sheets)`,
     `- sprites/title/      (${categoryCounts.title || 0} sheets)`,
-    `- audio/              (${AUDIO_ASSETS.length} files: 1 BGM_Music loop MP3 + 48 SFX WAV + Cover.png)`,
+    `- audio/              (${AUDIO_ASSETS.length} files: BGM, Ambience, Dialogue Blips, Light/Dark & core SFX WAV + Cover.png)`,
+    `- fonts/              (${BUNDLED_FONTS.length} SIL OFL pixel TrueType .ttf fonts + CREDITS_FONTS.md)`,
     '- prompts/            (PROMPT_CATALOG.md)',
     '',
     'Keying notes:',
@@ -101,6 +103,14 @@ export async function downloadAllAssetsZip(
     {
       url: AUDIO_COVER_URL,
       zipPath: 'audio/Cover.png',
+    },
+    ...BUNDLED_FONTS.map((font) => ({
+      url: font.url,
+      zipPath: `fonts/${font.filename}`,
+    })),
+    {
+      url: FONT_CREDITS_URL,
+      zipPath: 'fonts/CREDITS_FONTS.md',
     },
   ];
 

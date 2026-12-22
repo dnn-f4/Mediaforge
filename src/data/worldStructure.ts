@@ -387,8 +387,9 @@ export const WORLD_ZONES: WorldZone[] = [
     preferredBiomes: ['all'],
     connectorRule:
       'Lapisan HUD, kotak dialog LLM (potret kanan + papan nama + pilihan), spell wheel, serta bank SFX & BGM aktif lintas semua scene lewat autoload `AudioManager` dan `UiTheme`.',
-    readinessNote: 'Title BG v3, VFX cahaya/kelopak title, 14 modul UI (termasuk Crafting/Quest, LLM Dialogue Kit & 64 ikon tambahan Menu/Stats/Map/Controls), 5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience Loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light & Dark (OpenGameArt CC0), dan 48 WAV SFX inti LENGKAP (total 67 audio)!',
+    readinessNote: 'Logo Aetheria Compact, Title BG v3, VFX cahaya/kelopak title, 14 modul UI (termasuk Crafting/Quest, LLM Dialogue Kit & 64 ikon tambahan Menu/Stats/Map/Controls), 6 Pixel Font lokal SIL OFL (.ttf), 5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience Loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light & Dark (OpenGameArt CC0), dan 48 WAV SFX inti LENGKAP (total 67 audio)!',
     assetIds: [
+      'p1-logo-aetheria-compact',
       'p1-title-screen-bg-v3',
       'title-light-fx',
       'ui-dialogue-box',

@@ -9,6 +9,8 @@ import {
 } from './data/assets';
 import { SpriteLightbox } from './components/SpriteLightbox';
 import { AudioLibrary } from './components/AudioLibrary';
+import { FontLibrary } from './components/FontLibrary';
+import { BUNDLED_FONTS } from './data/fonts';
 import { PromptLibrary } from './components/PromptLibrary';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
 import { WorldStructureView } from './components/WorldStructureView';
@@ -64,7 +66,7 @@ export default function App() {
     setZipProgress({
       phase: 'fetching',
       current: 0,
-      total: GENERATED_SPRITES.length + AUDIO_ASSETS.length + 1,
+      total: GENERATED_SPRITES.length + AUDIO_ASSETS.length + BUNDLED_FONTS.length + 2,
       failedCount: 0,
     });
 
@@ -125,6 +127,9 @@ export default function App() {
             </a>
             <a href="#sprites" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Sprites
+            </a>
+            <a href="#fonts" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
+              Fonts
             </a>
             <a href="#audio" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Audio Pack
@@ -501,6 +506,9 @@ export default function App() {
 
         {/* Interactive Title Screen Parallax Composite */}
         <TitleParallaxPreview />
+
+        {/* Bundled SIL OFL Pixel Font Pack */}
+        <FontLibrary />
 
         {/* Audio SFX Library */}
         <AudioLibrary
