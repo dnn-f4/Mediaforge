@@ -9,15 +9,15 @@ interface RoadmapItem {
 
 const IMAGE_GEN_TASKS: RoadmapItem[] = [
   {
-    title: 'Paket 12 Wedding-Night CGs (9/9 Lengkap!)',
+    title: 'Paket 16–18 Visual Lengkap!',
     detail:
-      'Semua 9 pasangan lengkap dalam gaya PG-13 romantis non-eksplisit: FMC × Kael/Darius/Rowan (3/3) & MMC × Mira/Elara/Sera/Rhea/Lyra/Fiora (6/6).',
+      'Template interior (8/8 bangunan), Guild NPC (Aldric & Clara), rumah 4 musim, kandang ayam siluet rendah, pos penjaga flat-front, parallax L1/L3/L5 + burung, UI dialog LLM ("?", kartu topik, input bar), dan Wind VFX v3 Row 8 bersih selesai.',
     priority: 'Prioritas',
   },
   {
-    title: 'Ekspansi Opsional',
+    title: 'Ekspansi Pasca-Demo (Opsional)',
     detail:
-      'CG #5/#6 versi pasangan spesifik, Wind VFX baris 8, pos penjaga flat-front, parallax L1/L3/L5, ekspresi potret anak, dan NPC tambahan.',
+      '20+ NPC ambient tambahan dan variasi CG kencan spesifik pasangan bila ingin memperluas dunia melampaui inti 12 karakter + Guild.',
     priority: 'Opsional',
   },
 ];
@@ -51,13 +51,13 @@ const GODOT_AUDIO_TASKS: RoadmapItem[] = [
     priority: 'Prioritas',
   },
   {
-    title: 'BGM, Ambience & SFX Tersisa',
-    detail: 'BGM Desa loop sudah terpasang; tambah tema Title/Dungeon/Boss, ambience alam, dialog blip, dan SFX Light & Dark.',
-    priority: 'Penting',
+    title: 'Bank Audio Lengkap (67 File)',
+    detail: '5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light/Dark (OpenGameArt CC0) & 48 WAV SFX inti siap diputar.',
+    priority: 'Prioritas',
   },
   {
-    title: 'UI Dialog LLM & Tint Malam',
-    detail: 'Buat tombol "?", kartu topik, dan input dialog AI. Pakai sprite Day + shader tint malam untuk rumah Elara, Mira, dan Fiora.',
+    title: 'Integrasi UI Dialog LLM & Tint Malam',
+    detail: 'Aset tombol "?", kartu topik, input quill bar & resep shader tint malam (#7B89C4) untuk rumah Elara, Mira, dan Fiora sudah masuk ke world_manifest.json.',
     priority: 'Penting',
   },
   {
@@ -84,8 +84,10 @@ const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps
 - [x] **Paket 9 Rotatable Props, Dual-MC CGs & Wedding** — selesai: **Rotatable Furniture Set 1 (4×4 F/R/B/L)**, **16 Extra Decor Props Variety 4×4**, **Dual-MC Story CG #1/#2/#4 (Male & Female MC)**, dan **Wedding CG: Female MC × Kael**.
 - [x] **Paket 10 Wedding CGs (Batch 2)** — selesai: **FMC × Male NPCs 3/3 lengkap** (Darius, Rowan) + **MMC × Mira, Elara, Sera, Rhea**.
 - [x] **Paket 11 Weddings (9/9) & Rotatable Props + Quest Board UI** — selesai: **MMC × Lyra & Fiora** (9/9 Wedding CGs lengkap!), **16 true 4-dir rotatable props** (Living, Bedroom/Kitchen, Outdoor, Workshop), **16 Extra Decor Props v2** (total 48!), dan **Village Quest Board UI** interaktif.
-- [x] **Paket 12 Wedding-Night CGs PG-13 (9/9 Lengkap!)** — selesai: **FMC × Kael, Darius, Rowan (3/3)** + **MMC × Mira, Elara, Sera, Rhea, Lyra, Fiora (6/6)**; seluruh adegan malam pertama romantis tanpa unsur eksplisit.
-- [ ] *(Opsional)* CG #5/#6 versi pasangan spesifik, pos penjaga flat-front, parallax L1/L3/L5, ekspresi potret anak, dan 21+ NPC tambahan.
+- [x] **Paket 12 Wedding-Night CGs PG-13 (10/10 Lengkap termasuk Mika!)** — seluruh adegan malam pertama romantis non-eksplisit.
+- [x] **Paket 16–17 Interior Room Templates & Guild NPCs** — 8/8 template interior siap pakai + NPC Aldric (Ketua Guild) & Clara (Maid).
+- [x] **Paket 18 Struktur Dunia Lengkap** — selesai (\`p1_village_houses_4seasons\`, \`p1_farm_coop_low_dn\`, \`p1_guardpost_watchtower_flat\`, \`p1_ui_llm_dialogue_kit\`, \`p1_wind_magic_vfx_v3\`).
+- [ ] *(Ekspansi Opsional)* 20+ NPC tambahan & CG kencan pasca-demo.
 
 ## 2. Aturan Generate & QA
 - Maksimal **6 \`generate_image\`** per request; jangan overwrite asset asli (masukkan ID lama ke \`LEGACY_SPRITE_IDS\`).
@@ -99,8 +101,9 @@ const MARKDOWN_HANDOFF = `# Aetheria RPG Asset Studio — Next Steps
 
 ## 3. Audio, VFX Alpha & Integrasi Godot 4
 - [ ] Konversi sheet VFX hitam ke PNG transparan via tombol **Download Alpha PNG** di Animation Preview Studio.
-- [ ] Tambah BGM Title/Dungeon/Boss, ambience alam, dialog blip, dan SFX Light & Dark.
-- [ ] Tambah UI tombol \`?\`, kartu topik & input dialog LLM; gunakan tint malam shader untuk rumah Elara, Mira, dan Fiora.
+- [x] Resep shader tint malam (\`#7B89C4\`) & aturan flip_h Toddler R3C1 tercatat di \`world_manifest.json\`.
+- [x] UI tombol \`?\`, kartu topik & input quill bar sudah siap.
+- [x] **Audio CC0 OpenGameArt Lengkap (67 file)** — 5 BGM (Title/Desa, Dungeon, Spooky Dungeon, Battle, Boss), 3 Ambience Loop (Burung, Angin, Evil Temple), 6 Dialogue Blip, 5 SFX Light/Dark + 48 WAV SFX inti (kredit di \`CREDITS_CC0.md\`).
 - [ ] Cek minor: Lyra walk (mirror baris 3 → 2), Fiora combat baris 2 kol 2–3, Farmer walk baris 4 kol 1, Guard walk baris 2.
 `;
 

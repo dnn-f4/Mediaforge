@@ -11,66 +11,11 @@ import {
 } from 'lucide-react';
 import { BGM_ASSETS } from '../data/assets';
 
-interface LayerConfig {
-  id: string;
-  label: string;
-  src: string;
-  keyMagenta: boolean;
-  despillClouds?: boolean;
-  speed: number;
-  yOffset: number;
-}
-
 const COMPACT_LOGO_SRC = '/src/assets/images/p1_logo_aetheria_compact_1797828907954.jpg';
-const CLASSIC_LOGO_SRC = '/src/assets/images/p1_logo_aetheria_demo_1797735356994.jpg';
 const STATIC_BG_SRC = '/src/assets/images/p1_title_screen_bg_v3_1797833362628.jpg';
 const MC_MALE_WALK_SRC = '/src/assets/images/p1_mc_male_walk_4x4_clean.png';
 const MC_FEMALE_WALK_SRC = '/src/assets/images/p1_mc_female_walk_4x4_clean.png';
 const REFERENCE_SRC = '/assets/aistudio/image_7e18e36e.png';
-
-const LAYERS: LayerConfig[] = [
-  {
-    id: 'l0',
-    label: 'L0 Sky',
-    src: '/src/assets/images/title_l0_sky_sunrise_1797716558237.jpg',
-    keyMagenta: false,
-    speed: 0.04,
-    yOffset: 0,
-  },
-  {
-    id: 'l2',
-    label: 'L2 Islands',
-    src: '/src/assets/images/title_l2_floating_islands_1797716555453.jpg',
-    keyMagenta: true,
-    despillClouds: true,
-    speed: 0.14,
-    yOffset: -24,
-  },
-  {
-    id: 'l4',
-    label: 'L4 Far Hills',
-    src: '/src/assets/images/title_l4_far_hills_1797716560212.jpg',
-    keyMagenta: true,
-    speed: 0.28,
-    yOffset: 10,
-  },
-  {
-    id: 'l6',
-    label: 'L6 Blossom Hills',
-    src: '/src/assets/images/title_l6_mid_hills_blossom_1797716561360.jpg',
-    keyMagenta: true,
-    speed: 0.52,
-    yOffset: 28,
-  },
-  {
-    id: 'l7',
-    label: 'L7 Foreground',
-    src: '/src/assets/images/title_l7_foreground_heroes_1797716560811.jpg',
-    keyMagenta: true,
-    speed: 0.04, // Keep baked heroes nearly static to avoid seam breaks
-    yOffset: 0,
-  },
-];
 
 const MENU_ITEMS = [
   { id: 'play', label: 'Play' },
@@ -295,93 +240,6 @@ function extractRightWalkFrames(sheet: HTMLCanvasElement, targetHeight = 96): He
   });
 }
 
-/**
- * Draws a crisp scrolling pixelated village dirt road along the bottom edge
- * with overhanging grass lip, stepping pebbles, and passing meadow flowers.
- */
-function drawPixelRoad(
-  ctx: CanvasRenderingContext2D,
-  w: number,
-  h: number,
-  scrollPx: number
-): void {
-  const px = 4; // Crisp 4px world-pixel grid
-  const roadTop = h - 76;
-  const roadBottom = h - 22;
-  const cycleW = 320;
-  const offset = ((Math.floor(scrollPx / px) * px) % cycleW + cycleW) % cycleW;
-
-  // Base meadow ground under/behind the road
-  ctx.fillStyle = '#4c8e43';
-  ctx.fillRect(0, roadTop - 12, w, 12);
-  ctx.fillStyle = '#3a7234';
-  ctx.fillRect(0, roadBottom, w, h - roadBottom);
-
-  // Packed sunlit dirt road base
-  ctx.fillStyle = '#c89b62';
-  ctx.fillRect(0, roadTop, w, roadBottom - roadTop);
-  ctx.fillStyle = '#d9b179';
-  ctx.fillRect(0, roadTop + px * 2, w, px * 4);
-  ctx.fillStyle = '#a87c47';
-  ctx.fillRect(0, roadBottom - px * 2, w, px * 2);
-
-  // Dark crisp border lip between road & grass
-  ctx.fillStyle = '#2d4f27';
-  ctx.fillRect(0, roadTop - px, w, px);
-  ctx.fillRect(0, roadBottom, w, px);
-
-  // Tile repeating pixel grass tufts, pebbles, cart tracks, and tiny flowers
-  for (let startX = -offset; startX < w + cycleW; startX += cycleW) {
-    // Top grass overhang tufts
-    ctx.fillStyle = '#5fa652';
-    for (let i = 0; i < 8; i++) {
-      const gx = startX + i * 40 + ((i % 2) * 8);
-      ctx.fillRect(gx, roadTop - px * 2, px * 4, px * 2);
-      ctx.fillRect(gx + px, roadTop, px * 2, px);
-    }
-
-    // Subtle stepping pebbles on the road
-    const pebbles: [number, number, number][] = [
-      [24, roadTop + 16, 2],
-      [78, roadTop + 32, 3],
-      [134, roadTop + 12, 2],
-      [196, roadTop + 38, 2],
-      [244, roadTop + 20, 3],
-      [292, roadTop + 34, 2],
-    ];
-    for (const [ox, py, size] of pebbles) {
-      ctx.fillStyle = '#926a3c';
-      ctx.fillRect(startX + ox, py, px * size, px);
-      ctx.fillStyle = '#e8c997';
-      ctx.fillRect(startX + ox, py - px, px * Math.max(1, size - 1), px);
-    }
-
-    // Dashed wheel-rut highlight line
-    ctx.fillStyle = '#b98d54';
-    ctx.fillRect(startX + 12, roadTop + 24, px * 8, px);
-    ctx.fillRect(startX + 116, roadTop + 24, px * 11, px);
-    ctx.fillRect(startX + 236, roadTop + 24, px * 9, px);
-
-    // Lower grass fringe & passing wildflowers
-    const flowers: [number, string][] = [
-      [36, '#fff4b8'],
-      [112, '#f9a8d4'],
-      [188, '#ffffff'],
-      [268, '#fde047'],
-    ];
-    for (const [fx, color] of flowers) {
-      ctx.fillStyle = '#4f9145';
-      ctx.fillRect(startX + fx - px, roadBottom + px, px * 3, px * 2);
-      ctx.fillStyle = color;
-      ctx.fillRect(startX + fx, roadBottom + px, px, px);
-    }
-    ctx.fillStyle = '#31622b';
-    for (let i = 0; i < 6; i++) {
-      ctx.fillRect(startX + i * 54 + 14, roadBottom + px * 3, px * 3, px);
-    }
-  }
-}
-
 function drawWalkingHeroes(
   ctx: CanvasRenderingContext2D,
   maleFrames: HeroFrame[],
@@ -438,34 +296,18 @@ function downloadCanvasPng(canvas: HTMLCanvasElement, filename: string): Promise
 
 export function TitleParallaxPreview() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const processedRef = useRef<Record<string, HTMLCanvasElement | HTMLImageElement>>({});
   const staticBgRef = useRef<HTMLImageElement | null>(null);
   const heroFramesRef = useRef<{ male: HeroFrame[]; female: HeroFrame[] }>({
     male: [],
     female: [],
   });
   const animRef = useRef<{ frameIdx: number }>({ frameIdx: 0 });
-  const logosRef = useRef<{ compact: HTMLCanvasElement | null; classic: HTMLCanvasElement | null }>({
-    compact: null,
-    classic: null,
-  });
+  const logoRef = useRef<HTMLCanvasElement | null>(null);
   const bgmAudioRef = useRef<HTMLAudioElement | null>(null);
 
-  const [bgMode, setBgMode] = useState<'static' | 'legacy'>('static');
-  const [logoMode, setLogoMode] = useState<'compact' | 'classic'>('compact');
-  const [visible, setVisible] = useState<Record<string, boolean>>({
-    l0: true,
-    l2: true,
-    l4: true,
-    l6: true,
-    l7: false,
-  });
   const [ready, setReady] = useState(false);
   const [logoReady, setLogoReady] = useState(false);
-  const [logoUrls, setLogoUrls] = useState<{ compact: string | null; classic: string | null }>({
-    compact: null,
-    classic: null,
-  });
+  const [logoUrl, setLogoUrl] = useState<string | null>(null);
   const [showUiOverlay, setShowUiOverlay] = useState(true);
   const [showReference, setShowReference] = useState(false);
   const [showPetals, setShowPetals] = useState(true);
@@ -476,7 +318,7 @@ export function TitleParallaxPreview() {
   const [statusNote, setStatusNote] = useState<string | null>(null);
   const [exporting, setExporting] = useState<'none' | 'title' | 'logo' | 'cursor'>('none');
 
-  // Load compact v2 bg, legacy 5-layer parallax, both logos & both MC walk sheets
+  // Load static v3 background, compact logo & both MC walk sheets
   useEffect(() => {
     let cancelled = false;
 
@@ -495,30 +337,13 @@ export function TitleParallaxPreview() {
       }
     });
 
-    const layerPromises = LAYERS.map((layer) =>
-      loadImg(layer.src).then((img) => {
-        if (!cancelled && img) {
-          const keyed = layer.keyMagenta
-            ? keyOutMagentaClean(img, Boolean(layer.despillClouds))
-            : img;
-          processedRef.current[layer.id] = keyed;
-        }
-      })
-    );
-
-    const logosPromise = Promise.all([loadImg(COMPACT_LOGO_SRC), loadImg(CLASSIC_LOGO_SRC)]).then(
-      ([compactImg, classicImg]) => {
-        if (cancelled) return;
-        const compactKeyed = compactImg ? keyOutMagentaClean(compactImg, false, true) : null;
-        const classicKeyed = classicImg ? keyOutMagentaClean(classicImg, false, true) : null;
-        logosRef.current = { compact: compactKeyed, classic: classicKeyed };
-        setLogoUrls({
-          compact: compactKeyed ? compactKeyed.toDataURL('image/png') : null,
-          classic: classicKeyed ? classicKeyed.toDataURL('image/png') : null,
-        });
-        setLogoReady(Boolean(compactKeyed || classicKeyed));
-      }
-    );
+    const logoPromise = loadImg(COMPACT_LOGO_SRC).then((compactImg) => {
+      if (cancelled) return;
+      const compactKeyed = compactImg ? keyOutMagentaClean(compactImg, false, true) : null;
+      logoRef.current = compactKeyed;
+      setLogoUrl(compactKeyed ? compactKeyed.toDataURL('image/png') : null);
+      setLogoReady(Boolean(compactKeyed));
+    });
 
     const heroesPromise = Promise.all([loadImg(MC_MALE_WALK_SRC), loadImg(MC_FEMALE_WALK_SRC)]).then(
       ([maleImg, femaleImg]) => {
@@ -530,7 +355,7 @@ export function TitleParallaxPreview() {
       }
     );
 
-    Promise.all([staticBgPromise, ...layerPromises, logosPromise, heroesPromise]).then(() => {
+    Promise.all([staticBgPromise, logoPromise, heroesPromise]).then(() => {
       if (!cancelled) setReady(true);
     });
 
@@ -543,7 +368,7 @@ export function TitleParallaxPreview() {
     };
   }, []);
 
-  // Draw static pixel-art landscape (parallax & scrolling disabled) + optional heroes/petals
+  // Draw static pixel-art v3 landscape + optional heroes/petals
   useEffect(() => {
     if (!ready) return;
     const canvas = canvasRef.current;
@@ -555,7 +380,7 @@ export function TitleParallaxPreview() {
     const h = canvas.height;
     let rafId = 0;
 
-    const petals = Array.from({ length: bgMode === 'static' ? 14 : 24 }, (_, i) => ({
+    const petals = Array.from({ length: 14 }, (_, i) => ({
       x: (i * 97) % w,
       y: (i * 53) % (h - 76),
       speedX: 0.45 + (i % 5) * 0.16,
@@ -578,29 +403,17 @@ export function TitleParallaxPreview() {
       ctx.clearRect(0, 0, w, h);
       ctx.imageSmoothingEnabled = false;
 
-      if (bgMode === 'static') {
-        if (staticBgRef.current) {
-          ctx.drawImage(staticBgRef.current, 0, 0, w, h);
-        }
-      } else {
-        for (const layer of LAYERS) {
-          if (!visible[layer.id]) continue;
-          const img = processedRef.current[layer.id];
-          if (!img) continue;
-          ctx.drawImage(img, 0, layer.yOffset, w, h);
-        }
+      if (staticBgRef.current) {
+        ctx.drawImage(staticBgRef.current, 0, 0, w, h);
       }
 
       if (showHeroes) {
-        if (bgMode === 'legacy') {
-          drawPixelRoad(ctx, w, h, 0);
-        }
         drawWalkingHeroes(
           ctx,
           heroFramesRef.current.male,
           heroFramesRef.current.female,
           walkFrameIdx,
-          bgMode === 'static' ? h - 22 : h - 38
+          h - 22
         );
       }
 
@@ -626,11 +439,7 @@ export function TitleParallaxPreview() {
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, [ready, bgMode, visible, showPetals, showHeroes]);
-
-  const toggleLayer = (id: string) => {
-    setVisible((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  }, [ready, showPetals, showHeroes]);
 
   const toggleTitleBgm = async () => {
     const titleBgm = BGM_ASSETS[0];
@@ -691,39 +500,26 @@ export function TitleParallaxPreview() {
       if (!ctx) return;
       ctx.imageSmoothingEnabled = false;
 
-      if (bgMode === 'static') {
-        if (staticBgRef.current) ctx.drawImage(staticBgRef.current, 0, 0, 1280, 720);
-      } else {
-        for (const layer of LAYERS) {
-          if (!visible[layer.id]) continue;
-          const img = processedRef.current[layer.id];
-          if (!img) continue;
-          ctx.drawImage(img, 0, layer.yOffset, 1280, 720);
-        }
-      }
+      if (staticBgRef.current) ctx.drawImage(staticBgRef.current, 0, 0, 1280, 720);
       if (showHeroes) {
-        if (bgMode === 'legacy') {
-          drawPixelRoad(ctx, 1280, 720, 0);
-        }
         drawWalkingHeroes(
           ctx,
           heroFramesRef.current.male,
           heroFramesRef.current.female,
           animRef.current.frameIdx,
-          bgMode === 'static' ? 720 - 22 : 720 - 38
+          720 - 22
         );
       }
 
       if (showUiOverlay) {
-        const logo = logoMode === 'compact' ? logosRef.current.compact : logosRef.current.classic;
+        const logo = logoRef.current;
         if (logo) {
-          const targetW = logoMode === 'compact' ? 500 : 450;
+          const targetW = 500;
           const targetH = Math.round((logo.height / logo.width) * targetW);
           const lx = Math.round((1280 - targetW) / 2);
-          const ly = logoMode === 'compact' ? 116 : 62;
-          ctx.imageSmoothingEnabled = logoMode === 'classic';
-          ctx.drawImage(logo, lx, ly, targetW, targetH);
+          const ly = 116;
           ctx.imageSmoothingEnabled = false;
+          ctx.drawImage(logo, lx, ly, targetW, targetH);
         }
 
         try {
@@ -735,7 +531,7 @@ export function TitleParallaxPreview() {
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.lineJoin = 'round';
-        const menuStartY = logoMode === 'compact' ? 378 : 398;
+        const menuStartY = 378;
         MENU_ITEMS.forEach((item, idx) => {
           const y = menuStartY + idx * 54;
           ctx.lineWidth = 7;
@@ -746,15 +542,14 @@ export function TitleParallaxPreview() {
         });
       }
 
-      const bgTag = bgMode === 'static' ? 'v3_static' : 'legacy_static';
       await downloadCanvasPng(
         exportCanvas,
-        showUiOverlay ? `aetheria_title_${bgTag}_clean.png` : `aetheria_title_bg_${bgTag}.png`
+        showUiOverlay ? 'aetheria_title_v3_static_clean.png' : 'aetheria_title_bg_v3_static.png'
       );
       setStatusNote(
         showUiOverlay
-          ? `Exported clean 1280×720 Title Screen PNG (aetheria_title_${bgTag}_clean.png).`
-          : `Exported clean 1280×720 background PNG (aetheria_title_bg_${bgTag}.png).`
+          ? 'Exported clean 1280×720 Title Screen PNG (aetheria_title_v3_static_clean.png).'
+          : 'Exported clean 1280×720 background PNG (aetheria_title_bg_v3_static.png).'
       );
       setTimeout(() => setStatusNote(null), 3500);
     } finally {
@@ -763,11 +558,10 @@ export function TitleParallaxPreview() {
   };
 
   const handleDownloadLogoPng = async () => {
-    const logo = logoMode === 'compact' ? logosRef.current.compact : logosRef.current.classic;
+    const logo = logoRef.current;
     if (!logo || exporting !== 'none') return;
     setExporting('logo');
-    const fname =
-      logoMode === 'compact' ? 'aetheria_logo_compact_alpha.png' : 'aetheria_logo_gold_alpha.png';
+    const fname = 'aetheria_logo_compact_alpha.png';
     try {
       await downloadCanvasPng(logo, fname);
       setStatusNote(`Exported trimmed transparent logo PNG (${fname}).`);
@@ -804,8 +598,6 @@ export function TitleParallaxPreview() {
       setExporting('none');
     }
   };
-
-  const activeLogoUrl = logoMode === 'compact' ? logoUrls.compact : logoUrls.classic;
 
   return (
     <section id="title-preview" className="scroll-mt-20 border-t border-[#e4e4e0] py-16 lg:py-20">
@@ -860,61 +652,11 @@ export function TitleParallaxPreview() {
           </div>
         </div>
 
-        {/* Mode toggles (Compact v2 vs Legacy 5-Layer + Logo style) + Clean PNG export */}
+        {/* Scene toggles + Clean PNG export */}
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-1 rounded-xl bg-[#edede8] p-1">
-              <button
-                type="button"
-                onClick={() => setBgMode('static')}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  bgMode === 'static'
-                    ? 'bg-white text-[#161618] shadow-sm'
-                    : 'text-[#71717a] hover:text-[#161618]'
-                }`}
-              >
-                Static v3 Scene
-              </button>
-              <button
-                type="button"
-                onClick={() => setBgMode('legacy')}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  bgMode === 'legacy'
-                    ? 'bg-white text-[#161618] shadow-sm'
-                    : 'text-[#71717a] hover:text-[#161618]'
-                }`}
-              >
-                Legacy 5-Layer (Static)
-              </button>
-            </div>
-
-            <div className="flex items-center gap-1 rounded-xl bg-[#edede8] p-1">
-              <button
-                type="button"
-                onClick={() => setLogoMode('compact')}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  logoMode === 'compact'
-                    ? 'bg-white text-[#161618] shadow-sm'
-                    : 'text-[#71717a] hover:text-[#161618]'
-                }`}
-              >
-                Compact Logo
-              </button>
-              <button
-                type="button"
-                onClick={() => setLogoMode('classic')}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  logoMode === 'classic'
-                    ? 'bg-white text-[#161618] shadow-sm'
-                    : 'text-[#71717a] hover:text-[#161618]'
-                }`}
-              >
-                Classic Grimoire
-              </button>
-            </div>
-
             <span className="whitespace-nowrap shrink-0 rounded-lg border border-[#d4d4cf] bg-[#f6f6f2] px-3 py-1.5 text-xs font-medium text-[#52525b]">
-              Parallax Off
+              Static v3 Scene · Compact Logo
             </span>
             <button
               type="button"
@@ -983,25 +725,6 @@ export function TitleParallaxPreview() {
           </div>
         </div>
 
-        {bgMode === 'legacy' && (
-          <div className="mt-3 flex flex-wrap items-center gap-1 rounded-xl bg-[#edede8] p-1 w-fit">
-            {LAYERS.map((layer) => (
-              <button
-                key={layer.id}
-                type="button"
-                onClick={() => toggleLayer(layer.id)}
-                className={`whitespace-nowrap shrink-0 rounded-lg px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                  visible[layer.id]
-                    ? 'bg-white text-[#161618] shadow-sm'
-                    : 'text-[#71717a] hover:text-[#161618]'
-                }`}
-              >
-                {layer.label}
-              </button>
-            ))}
-          </div>
-        )}
-
         {statusNote && (
           <p className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[#eff6ff] px-3 py-1.5 text-xs font-medium text-[#1d4ed8]">
             <Check className="h-3.5 w-3.5" />
@@ -1029,28 +752,18 @@ export function TitleParallaxPreview() {
 
             {/* Reference-Matched Centered Logo & Stacked Vertical Menu */}
             {ready && showUiOverlay && (
-              <div
-                className={`pointer-events-none absolute inset-0 flex flex-col items-center justify-start ${
-                  logoMode === 'compact' ? 'pt-[15.5%]' : 'pt-[7.5%]'
-                }`}
-              >
-                {activeLogoUrl && (
+              <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-start pt-[15.5%]">
+                {logoUrl && (
                   <img
-                    src={activeLogoUrl}
+                    src={logoUrl}
                     alt="Aetheria"
-                    className={`select-none drop-shadow-[0_5px_0_rgba(22,16,32,0.45)] ${
-                      logoMode === 'compact'
-                        ? 'pixelated w-[39%] max-w-[500px]'
-                        : 'w-[35%] max-w-[440px]'
-                    }`}
+                    className="pixelated w-[39%] max-w-[500px] select-none drop-shadow-[0_5px_0_rgba(22,16,32,0.45)]"
                   />
                 )}
 
                 <nav
                   aria-label="Title screen menu preview"
-                  className={`pointer-events-auto flex flex-col items-center gap-2 sm:gap-3 ${
-                    logoMode === 'compact' ? 'mt-[4.8%]' : 'mt-[3%]'
-                  }`}
+                  className="pointer-events-auto mt-[4.8%] flex flex-col items-center gap-2 sm:gap-3"
                 >
                   {MENU_ITEMS.map((item) => {
                     const isFocused = hoveredMenu === item.id;

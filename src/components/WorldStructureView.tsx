@@ -175,7 +175,9 @@ export function WorldStructureView({ onSelectSprite }: WorldStructureViewProps) 
                       }`}
                     >
                       <CheckCircle2 className="h-3 w-3" />
-                      {zone.missingItems.length} item lanjutan
+                      {zone.missingItems.length === 0
+                        ? 'Lengkap'
+                        : `${zone.missingItems.length} item lanjutan`}
                     </span>
                   )}
                 </div>
@@ -270,29 +272,42 @@ export function WorldStructureView({ onSelectSprite }: WorldStructureViewProps) 
               <p className="text-xs font-semibold text-[#161618]">
                 Aset Kurang di Zona Ini ({activeZone.missingItems.length})
               </p>
-              <div className="mt-3 space-y-2.5">
-                {activeZone.missingItems.map((item) => (
-                  <div
-                    key={item.name}
-                    className="rounded-xl border border-[#e4e4e0] bg-white p-3.5"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-xs font-semibold text-[#161618]">{item.name}</p>
-                      <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#52525b] shrink-0">
-                        <span
-                          className={`h-1.5 w-1.5 rounded-full ${
-                            PRIORITY_DOT[item.priority] ?? 'bg-zinc-400'
-                          }`}
-                        />
-                        {item.priority}
-                      </span>
+              {activeZone.missingItems.length === 0 ? (
+                <div className="mt-3 rounded-xl border border-emerald-200 bg-emerald-50/70 p-4">
+                  <p className="flex items-center gap-1.5 text-xs font-semibold text-emerald-800">
+                    <CheckCircle2 className="h-4 w-4 shrink-0" />
+                    Semua paket visual zona ini lengkap
+                  </p>
+                  <p className="mt-1 text-[11px] leading-relaxed text-emerald-700">
+                    Tidak ada item lanjutan visual yang tertunda. Resep shader malam, aturan
+                    flip_h, dan daftar aset ikut diekspor lewat tombol Export world_manifest.json.
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-3 space-y-2.5">
+                  {activeZone.missingItems.map((item) => (
+                    <div
+                      key={item.name}
+                      className="rounded-xl border border-[#e4e4e0] bg-white p-3.5"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-xs font-semibold text-[#161618]">{item.name}</p>
+                        <span className="inline-flex items-center gap-1.5 text-[10px] font-medium text-[#52525b] shrink-0">
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              PRIORITY_DOT[item.priority] ?? 'bg-zinc-400'
+                            }`}
+                          />
+                          {item.priority}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-[11px] leading-relaxed text-[#626269]">
+                        {item.note}
+                      </p>
                     </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-[#626269]">
-                      {item.note}
-                    </p>
-                  </div>
-                ))}
-              </div>
+                  ))}
+                </div>
+              )}
             </div>
           </div>
         </div>
