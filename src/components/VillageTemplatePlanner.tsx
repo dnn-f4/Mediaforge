@@ -5,6 +5,7 @@ import {
   ArrowRight,
   ArrowUp,
   Cloud,
+  DoorOpen,
   Download,
   ExternalLink,
   Grid,
@@ -22,6 +23,7 @@ import {
   Users,
 } from 'lucide-react';
 import { GENERATED_SPRITES, type GeneratedSprite } from '../data/assets';
+import { InteriorRoomModal } from './InteriorRoomModal';
 import {
   BIOME_TILE_CROPS,
   SEASON_LABELS,
@@ -98,28 +100,50 @@ function isPurpleShadowRim(r: number, g: number, b: number): boolean {
 function buildCutout(
   img: HTMLImageElement,
   def: SpriteCropDef,
-  rect: { x0: number; y0: number; x1: number; y1: number }
+  rect: { x0: number; y0: number; x1: number; y1: number },
+  maxDim = 280
 ): CutoutSprite | null {
   const sx = Math.max(0, Math.floor(rect.x0 * img.naturalWidth));
   const sy = Math.max(0, Math.floor(rect.y0 * img.naturalHeight));
-  const sw = Math.max(
+  const rawW = Math.max(
     1,
     Math.min(img.naturalWidth - sx, Math.ceil((rect.x1 - rect.x0) * img.naturalWidth))
   );
-  const sh = Math.max(
+  const rawH = Math.max(
     1,
     Math.min(img.naturalHeight - sy, Math.ceil((rect.y1 - rect.y0) * img.naturalHeight))
   );
+
+  // Downscale large source crops once during cutout creation to cut GPU memory by >85%
+  // while keeping sprites crisp above their rendered pixel size on the blueprint canvas.
+  const scale = Math.min(1, maxDim / Math.max(rawW, rawH));
+  const sw = Math.max(1, Math.round(rawW * scale));
+  const sh = Math.max(1, Math.round(rawH * scale));
 
   const tmp = document.createElement('canvas');
   tmp.width = sw;
   tmp.height = sh;
   const tctx = tmp.getContext('2d', { willReadFrequently: true });
-  if (!tctx) return null;
-  tctx.drawImage(img, sx, sy, sw, sh, 0, 0, sw, sh);
+  if (!tctx) {
+    tmp.width = 0;
+    tmp.height = 0;
+    return null;
+  }
+  tctx.imageSmoothingEnabled = false;
+  tctx.drawImage(img, sx, sy, rawW, rawH, 0, 0, sw, sh);
 
   if (def.opaqueTile) {
-    return { canvas: tmp, shadowMap: new Map(), w: sw, h: sh };
+    const out = document.createElement('canvas');
+    out.width = sw;
+    out.height = sh;
+    const octx = out.getContext('2d');
+    if (octx) {
+      octx.imageSmoothingEnabled = false;
+      octx.drawImage(tmp, 0, 0);
+    }
+    tmp.width = 0;
+    tmp.height = 0;
+    return { canvas: out, shadowMap: new Map(), w: sw, h: sh };
   }
 
   const imgData = tctx.getImageData(0, 0, sw, sh);
@@ -220,7 +244,11 @@ function buildCutout(
       }
     }
   }
-  if (!found) return null;
+  if (!found) {
+    tmp.width = 0;
+    tmp.height = 0;
+    return null;
+  }
 
   const tw = maxX - minX + 1;
   const th = maxY - minY + 1;
@@ -228,8 +256,15 @@ function buildCutout(
   out.width = tw;
   out.height = th;
   const octx = out.getContext('2d');
-  if (!octx) return null;
+  if (!octx) {
+    tmp.width = 0;
+    tmp.height = 0;
+    return null;
+  }
+  octx.imageSmoothingEnabled = false;
   octx.drawImage(tmp, minX, minY, tw, th, 0, 0, tw, th);
+  tmp.width = 0;
+  tmp.height = 0;
   return { canvas: out, shadowMap: new Map(), w: tw, h: th };
 }
 
@@ -241,37 +276,62 @@ function buildCutout(
 function getSilhouetteCanvas(cutout: CutoutSprite, rgb: string): HTMLCanvasElement {
   const cached = cutout.shadowMap.get(rgb);
   if (cached) return cached;
+  // Keep at most 1 silhouette tint per sprite to prevent GPU backing-store bloat across time-of-day toggles
+  if (cutout.shadowMap.size >= 1) {
+    for (const old of cutout.shadowMap.values()) {
+      old.width = 0;
+      old.height = 0;
+    }
+    cutout.shadowMap.clear();
+  }
   const c = document.createElement('canvas');
-  c.width = cutout.w;
-  c.height = cutout.h;
+  const maxSil = 180;
+  const sc = Math.min(1, maxSil / Math.max(cutout.w, cutout.h));
+  c.width = Math.max(1, Math.round(cutout.w * sc));
+  c.height = Math.max(1, Math.round(cutout.h * sc));
   const ctx = c.getContext('2d');
   if (ctx) {
-    ctx.drawImage(cutout.canvas, 0, 0);
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(cutout.canvas, 0, 0, c.width, c.height);
     ctx.globalCompositeOperation = 'source-in';
     ctx.fillStyle = `rgb(${rgb})`;
-    ctx.fillRect(0, 0, cutout.w, cutout.h);
+    ctx.fillRect(0, 0, c.width, c.height);
   }
   cutout.shadowMap.set(rgb, c);
   return c;
 }
 
-/** Cleanly strips #FF00FF from a 4×4 character walk sheet once for live village NPCs */
+/** Cleanly strips #FF00FF (plus JPEG magenta ringing) from a 4×4 character walk sheet once for live village NPCs */
 function buildWalkSheet(img: HTMLImageElement): WalkSheetFrames | null {
-  const w = img.naturalWidth;
-  const h = img.naturalHeight;
-  if (!w || !h) return null;
+  const rawW = img.naturalWidth;
+  const rawH = img.naturalHeight;
+  if (!rawW || !rawH) return null;
+  const scale = Math.min(1, 256 / Math.max(rawW, rawH));
+  const w = Math.max(4, Math.round((rawW * scale) / 4) * 4);
+  const h = Math.max(4, Math.round((rawH * scale) / 4) * 4);
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
   const ctx = c.getContext('2d', { willReadFrequently: true });
-  if (!ctx) return null;
-  ctx.drawImage(img, 0, 0);
+  if (!ctx) {
+    c.width = 0;
+    c.height = 0;
+    return null;
+  }
+  ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(img, 0, 0, w, h);
   const imgData = ctx.getImageData(0, 0, w, h);
   const d = imgData.data;
   for (let i = 0; i < w * h; i++) {
     const o = i * 4;
     if (d[o + 3] < 20) continue;
-    if (isMagentaBg(d[o], d[o + 1], d[o + 2])) {
+    const r = d[o];
+    const g = d[o + 1];
+    const b = d[o + 2];
+    if (
+      isMagentaBg(r, g, b) ||
+      (r >= 150 && b >= 150 && g <= 115 && r > g + 55 && b > g + 55 && Math.abs(r - b) <= 64)
+    ) {
       d[o + 3] = 0;
     }
   }
@@ -701,6 +761,7 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
     activePreset.placements.map((p) => ({ ...p }))
   );
   const [selectedId, setSelectedId] = useState<string>('town_hall');
+  const [enteredId, setEnteredId] = useState<string | null>(null);
   const [isDragging, setIsDragging] = useState(false);
   const dragOffsetRef = useRef<{ dx: number; dy: number } | null>(null);
 
@@ -739,6 +800,7 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
   };
 
   // Preload all unique image assets (buildings, props, biome tiles, walking NPCs)
+  // Batch progress updates so the ground layer isn't rebuilt 50+ times during startup.
   useEffect(() => {
     const srcSet = new Set<string>();
     Object.values(BIOME_TILE_CROPS).forEach((c) => srcSet.add(c.src));
@@ -747,12 +809,21 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
     const uniqueSrcs = Array.from(srcSet);
     setTotalSrcCount(uniqueSrcs.length);
     let loaded = 0;
+    let lastReported = 0;
     let cancelled = false;
+
+    const flush = (force = false) => {
+      if (cancelled) return;
+      if (force || loaded === uniqueSrcs.length || loaded - lastReported >= 10) {
+        lastReported = loaded;
+        setAssetsReadyCount(loaded);
+      }
+    };
 
     for (const src of uniqueSrcs) {
       if (imagesRef.current.has(src)) {
         loaded++;
-        if (!cancelled) setAssetsReadyCount(loaded);
+        flush();
         continue;
       }
       const img = new Image();
@@ -762,18 +833,46 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
         if (cancelled) return;
         imagesRef.current.set(src, img);
         loaded++;
-        setAssetsReadyCount(loaded);
+        flush();
       };
       img.onerror = () => {
         if (cancelled) return;
         loaded++;
-        setAssetsReadyCount(loaded);
+        flush();
       };
       img.src = src;
     }
 
     return () => {
       cancelled = true;
+    };
+  }, []);
+
+  // Release offscreen canvas backing stores on unmount
+  useEffect(() => {
+    const cutouts = cutoutsRef.current;
+    const sheets = walkSheetsRef.current;
+    return () => {
+      for (const co of cutouts.values()) {
+        for (const s of co.shadowMap.values()) {
+          s.width = 0;
+          s.height = 0;
+        }
+        co.shadowMap.clear();
+        co.canvas.width = 0;
+        co.canvas.height = 0;
+      }
+      cutouts.clear();
+      for (const sh of sheets.values()) {
+        sh.canvas.width = 0;
+        sh.canvas.height = 0;
+      }
+      sheets.clear();
+      if (groundCacheRef.current) {
+        groundCacheRef.current.width = 0;
+        groundCacheRef.current.height = 0;
+        groundCacheRef.current = null;
+      }
     };
   }, []);
 
@@ -789,7 +888,8 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       const img = imagesRef.current.get(def.src);
       if (!img || !img.complete || img.naturalWidth === 0) return null;
       const rect = mode === 'night' && def.night ? def.night : def.day;
-      const cutout = buildCutout(img, def, rect);
+      const maxDim = fromBiome ? 160 : 280;
+      const cutout = buildCutout(img, def, rect, maxDim);
       if (cutout) cutoutsRef.current.set(cacheKey, cutout);
       return cutout;
     },
@@ -868,11 +968,18 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
     }
 
     const gc = groundCacheRef.current ?? document.createElement('canvas');
-    gc.width = W;
-    gc.height = H;
+    if (gc.width !== W || gc.height !== H) {
+      gc.width = W;
+      gc.height = H;
+    }
     const ctx = gc.getContext('2d');
     if (!ctx) return gc;
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
     ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = season === 'winter' ? '#dbe8f4' : season === 'autumn' ? '#9c8f4c' : '#7cb052';
+    ctx.fillRect(0, 0, W, H);
 
     const getTile = (k: string) => getCutout(k, false, true);
 
@@ -1263,42 +1370,35 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       }
     };
 
-    // Pass 5a: Soft mossy worn grass border tucked around the road edges
-    const haloCanvas = document.createElement('canvas');
-    haloCanvas.width = W;
-    haloCanvas.height = H;
-    const hctx = haloCanvas.getContext('2d');
-    if (hctx) {
-      hctx.fillStyle =
+    // Reuse a SINGLE offscreen scratch canvas for road halo, lip, and textured body, then free it immediately.
+    const scratchCanvas = document.createElement('canvas');
+    scratchCanvas.width = W;
+    scratchCanvas.height = H;
+    const sctx = scratchCanvas.getContext('2d');
+    if (sctx) {
+      // Pass 5a: Soft mossy worn grass border tucked around the road edges
+      sctx.clearRect(0, 0, W, H);
+      sctx.globalCompositeOperation = 'source-over';
+      sctx.fillStyle =
         season === 'winter' ? 'rgba(130, 152, 178, 0.34)' : season === 'autumn' ? 'rgba(116, 86, 36, 0.34)' : 'rgba(62, 98, 42, 0.36)';
-      traceRoadEdgeWobble(hctx, 4.5);
-      ctx.drawImage(haloCanvas, 0, 0);
-    }
+      traceRoadEdgeWobble(sctx, 4.5);
+      ctx.drawImage(scratchCanvas, 0, 0);
 
-    // Pass 5b: Shaded damp earth lip around organic road silhouette (NO sharp border stroke!)
-    const lipCanvas = document.createElement('canvas');
-    lipCanvas.width = W;
-    lipCanvas.height = H;
-    const lctx = lipCanvas.getContext('2d');
-    if (lctx) {
-      lctx.fillStyle =
+      // Pass 5b: Shaded damp earth lip around organic road silhouette (NO sharp border stroke!)
+      sctx.clearRect(0, 0, W, H);
+      sctx.fillStyle =
         season === 'winter' ? '#95a5b8' : season === 'autumn' ? '#966b38' : '#8f6e40';
-      traceRoadEdgeWobble(lctx, 1.5);
-      ctx.drawImage(lipCanvas, 0, 0);
-    }
+      traceRoadEdgeWobble(sctx, 1.5);
+      ctx.drawImage(scratchCanvas, 0, 0);
 
-    // Pass 5c: Main organic road body with macro-tiled pure dirt + dappled moisture & sunlit worn crown!
-    const roadBody = document.createElement('canvas');
-    roadBody.width = W;
-    roadBody.height = H;
-    const bctx = roadBody.getContext('2d');
-    if (bctx) {
-      bctx.fillStyle = '#000';
-      traceRoadEdgeWobble(bctx, -0.5);
-      bctx.globalCompositeOperation = 'source-in';
+      // Pass 5c: Main organic road body with macro-tiled pure dirt + dappled moisture & sunlit worn crown!
+      sctx.clearRect(0, 0, W, H);
+      sctx.fillStyle = '#000';
+      traceRoadEdgeWobble(sctx, -0.5);
+      sctx.globalCompositeOperation = 'source-in';
 
       drawMacroTiled(
-        bctx,
+        sctx,
         meadowDirt,
         0,
         0,
@@ -1321,22 +1421,22 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
             (isRoad(x + 1, y) ? 1 : 0);
           if (distToEdge === 4 && n > 0.48) {
             // Subtle sunlit worn footpath crown down the center
-            bctx.fillStyle =
+            sctx.fillStyle =
               season === 'winter'
                 ? 'rgba(230, 238, 248, 0.22)'
                 : `rgba(255, 236, 186, ${0.14 + (n - 0.48) * 0.28})`;
-            bctx.beginPath();
-            bctx.ellipse(x * T + T / 2, y * T + T / 2, T * 0.72, T * 0.65, 0, 0, Math.PI * 2);
-            bctx.fill();
+            sctx.beginPath();
+            sctx.ellipse(x * T + T / 2, y * T + T / 2, T * 0.72, T * 0.65, 0, 0, Math.PI * 2);
+            sctx.fill();
           } else if (n < 0.34 || distToEdge <= 2) {
             // Slightly darker damp soil near shaded road shoulders
-            bctx.fillStyle =
+            sctx.fillStyle =
               season === 'winter'
                 ? 'rgba(92, 108, 128, 0.14)'
                 : `rgba(122, 82, 34, ${distToEdge <= 2 ? 0.17 : 0.10})`;
-            bctx.beginPath();
-            bctx.ellipse(x * T + T / 2, y * T + T / 2, T * 0.68, T * 0.68, 0, 0, Math.PI * 2);
-            bctx.fill();
+            sctx.beginPath();
+            sctx.ellipse(x * T + T / 2, y * T + T / 2, T * 0.68, T * 0.68, 0, 0, Math.PI * 2);
+            sctx.fill();
           }
         }
       }
@@ -1345,12 +1445,12 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       if (forestPatch && season !== 'winter') {
         const fadeStart = (forestPatch.x - 4) * T;
         const fadeEnd = (forestPatch.x + 5) * T;
-        const fGrad = bctx.createLinearGradient(fadeStart, 0, fadeEnd, 0);
+        const fGrad = sctx.createLinearGradient(fadeStart, 0, fadeEnd, 0);
         fGrad.addColorStop(0, 'rgba(90, 68, 42, 0)');
         fGrad.addColorStop(0.55, 'rgba(84, 62, 38, 0.42)');
         fGrad.addColorStop(1, 'rgba(72, 52, 32, 0.70)');
-        bctx.fillStyle = fGrad;
-        bctx.fillRect(fadeStart, 0, W - fadeStart, (forestPatch.y + forestPatch.h + 1) * T);
+        sctx.fillStyle = fGrad;
+        sctx.fillRect(fadeStart, 0, W - fadeStart, (forestPatch.y + forestPatch.h + 1) * T);
       }
 
       // Natural broken gravel pebbles clustered mostly along worn shoulders
@@ -1365,13 +1465,13 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
             if (h > (isEdge ? 0.42 : 0.76)) {
               const px = x * T + Math.floor(hash2(x + i, y * 5) * (T - 4));
               const py = y * T + Math.floor(hash2(x * 5, y + i) * (T - 4));
-              bctx.fillStyle =
+              sctx.fillStyle =
                 h > 0.85
                   ? 'rgba(244, 232, 204, 0.56)'
                   : season === 'winter'
                   ? 'rgba(96, 112, 134, 0.42)'
                   : 'rgba(130, 92, 46, 0.44)';
-              bctx.fillRect(px, py, h > 0.78 ? 3 : 2, 2);
+              sctx.fillRect(px, py, h > 0.78 ? 3 : 2, 2);
             }
           }
         }
@@ -1386,20 +1486,22 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
         for (let k = 0; k < 4; k++) {
           const sx = fx * T + (hash2(fx + k, fy) - 0.5) * 26;
           const sy = fy * T + (hash2(fx, fy + k) - 0.5) * 20;
-          bctx.fillStyle = 'rgba(72, 60, 44, 0.28)';
-          bctx.beginPath();
-          bctx.ellipse(sx, sy + 1.5, 6.5, 3.2, hash2(k, fx) * 0.6, 0, Math.PI * 2);
-          bctx.fill();
-          bctx.fillStyle = season === 'winter' ? '#cad4e0' : '#cdc5b4';
-          bctx.beginPath();
-          bctx.ellipse(sx, sy, 6, 2.8, hash2(k, fx) * 0.6, 0, Math.PI * 2);
-          bctx.fill();
+          sctx.fillStyle = 'rgba(72, 60, 44, 0.28)';
+          sctx.beginPath();
+          sctx.ellipse(sx, sy + 1.5, 6.5, 3.2, hash2(k, fx) * 0.6, 0, Math.PI * 2);
+          sctx.fill();
+          sctx.fillStyle = season === 'winter' ? '#cad4e0' : '#cdc5b4';
+          sctx.beginPath();
+          sctx.ellipse(sx, sy, 6, 2.8, hash2(k, fx) * 0.6, 0, Math.PI * 2);
+          sctx.fill();
         }
       }
 
-      bctx.globalCompositeOperation = 'source-over';
-      ctx.drawImage(roadBody, 0, 0);
+      sctx.globalCompositeOperation = 'source-over';
+      ctx.drawImage(scratchCanvas, 0, 0);
     }
+    scratchCanvas.width = 0;
+    scratchCanvas.height = 0;
 
     // Pass 5d: Delicate encroaching grass tufts & tiny wildflowers overhanging road edges!
     for (let y = 0; y < VILLAGE_GRID_H; y++) {
@@ -2021,6 +2123,14 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       }
       const ctx = canvas.getContext('2d');
       if (!ctx) return;
+
+      // Always reset transform/blend/alpha and clear + paint opaque base so lighting passes can never accumulate.
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = season === 'winter' ? '#dbe8f4' : season === 'autumn' ? '#9c8f4c' : '#7cb052';
+      ctx.fillRect(0, 0, W, H);
       ctx.imageSmoothingEnabled = false;
 
       const ts = TIME_SETTINGS[timeOfDay];
@@ -2958,6 +3068,28 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
     }
   };
 
+  const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const rect = canvas.getBoundingClientRect();
+    const tx = ((e.clientX - rect.left) / rect.width) * VILLAGE_GRID_W;
+    const ty = ((e.clientY - rect.top) / rect.height) * VILLAGE_GRID_H;
+    const hit = [...resolvedPlacements]
+      .reverse()
+      .find(
+        (p) =>
+          p.interiorId &&
+          tx >= p.x &&
+          tx <= p.x + p.w &&
+          ty >= p.y &&
+          ty <= p.y + p.h
+      );
+    if (hit) {
+      setSelectedId(hit.id);
+      setEnteredId(hit.id);
+    }
+  };
+
   const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!isDragging || !dragOffsetRef.current) return;
     const { tx, ty } = getTileCoords(e);
@@ -3030,6 +3162,16 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
     if (!crop) return null;
     return spriteMap.get(crop.assetId) ?? null;
   }, [selectedPlacement, spriteMap]);
+
+  const enteredPlacement = useMemo(
+    () => (enteredId ? resolvedPlacements.find((p) => p.id === enteredId) ?? null : null),
+    [enteredId, resolvedPlacements]
+  );
+
+  const enteredInteriorSprite = useMemo(() => {
+    if (!enteredPlacement?.interiorId) return null;
+    return spriteMap.get(enteredPlacement.interiorId) ?? null;
+  }, [enteredPlacement, spriteMap]);
 
   return (
     <section
@@ -3269,6 +3411,7 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
               onPointerMove={handlePointerMove}
               onPointerUp={handlePointerUp}
               onPointerCancel={handlePointerUp}
+              onDoubleClick={handleDoubleClick}
               className={`block h-auto w-full min-w-[820px] pixelated touch-none ${
                 isDragging ? 'cursor-grabbing' : 'cursor-pointer'
               }`}
@@ -3305,6 +3448,11 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
                   </h3>
                   <p className="text-xs text-[#52525b]">
                     {selectedPlacement.ownerOrRole}
+                    {selectedPlacement.interiorId && (
+                      <span className="ml-2 text-[#626269]">
+                        · Klik 2× bangunan di peta atau tekan Masuki
+                      </span>
+                    )}
                     {overlapIds.has(selectedPlacement.id) && (
                       <span className="ml-2 font-medium text-red-600">
                         · Peringatan: bertumpuk dengan bangunan lain
@@ -3357,6 +3505,17 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
                     </div>
                   )}
 
+                  {selectedPlacement.interiorId && spriteMap.has(selectedPlacement.interiorId) && (
+                    <button
+                      type="button"
+                      onClick={() => setEnteredId(selectedPlacement.id)}
+                      className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#161618] px-3.5 py-2 text-xs font-medium text-white transition-colors hover:bg-[#2d2d32] cursor-pointer"
+                    >
+                      <DoorOpen className="h-3.5 w-3.5" />
+                      Masuki Bangunan
+                    </button>
+                  )}
+
                   {selectedSpriteObj && (
                     <button
                       type="button"
@@ -3391,6 +3550,19 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
           </div>
         </div>
       </div>
+
+      {enteredPlacement && enteredInteriorSprite && (
+        <InteriorRoomModal
+          placement={enteredPlacement}
+          interiorSprite={enteredInteriorSprite}
+          timeOfDay={timeOfDay}
+          onClose={() => setEnteredId(null)}
+          onInspectInteriorAsset={(sprite) => {
+            setEnteredId(null);
+            onSelectSprite(sprite);
+          }}
+        />
+      )}
     </section>
   );
 }

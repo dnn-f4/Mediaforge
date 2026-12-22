@@ -1245,6 +1245,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 9,
         w: 4,
         h: 4,
+        interiorId: 'p1-room-template-magic-academy',
         nightGlow: { rx: 0.5, ry: 0.6, radius: 52 },
       },
       {
@@ -1273,6 +1274,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         w: 4,
         h: 4,
         chimney: { rx: 0.16, ry: 0.2 },
+        interiorId: 'p1-room-template-player-house',
         nightGlow: { rx: 0.55, ry: 0.62, radius: 48 },
       },
       {
@@ -1287,6 +1289,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         w: 4,
         h: 4,
         chimney: { rx: 0.22, ry: 0.15 },
+        interiorId: 'p1-room-template-blacksmith',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 48 },
       },
       // Central Plaza Fountain
@@ -1389,6 +1392,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         w: 4,
         h: 4,
         chimney: { rx: 0.8, ry: 0.14 },
+        interiorId: 'p1-room-template-bakery',
         nightGlow: { rx: 0.5, ry: 0.64, radius: 50 },
       },
       {
@@ -1402,6 +1406,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 24,
         w: 4,
         h: 4,
+        interiorId: 'p1-room-template-greenhouse',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 50 },
       },
       {
@@ -1429,6 +1434,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 24,
         w: 4,
         h: 4,
+        interiorId: 'p1-room-template-general-store',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 50 },
       },
       {
@@ -1442,6 +1448,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 24,
         w: 4,
         h: 4,
+        interiorId: 'p1-room-template-town-hall',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 50 },
       },
       {
@@ -1455,6 +1462,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 24,
         w: 4,
         h: 4,
+        interiorId: 'p1-room-template-player-house',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 52 },
       },
       // Romantic Crystal-Lagoon Wedding Gazebo
