@@ -1793,6 +1793,8 @@ Layout: a clean grid on a flat solid magenta (#FF00FF) background, no text, no l
   },
   ...[
     ['child_girl', 'Villager Young Girl', '/src/assets/images/p1_villager_child_girl_walk_1797778401728.jpg', 'Chestnut braids, yellow ribbons & sage pinafore', 'Magenta #FF00FF key · 4×4 (D/L/R/U) · Ambient NPC'],
+    ['child_boy_blue', 'Villager Child (Blue Vest)', '/src/assets/images/p1_villager_child_boy_blue_1798028395105.jpg', 'Tousled dark hair, royal-blue vest & red scarf (running kid)', 'Magenta #FF00FF key · 4×4 (D/L/R/U) · Ambient NPC'],
+    ['child_girl_yellow', 'Villager Girl (Yellow Dress)', '/src/assets/images/p1_villager_child_girl_yellow_1798028393412.jpg', 'Auburn bob, white ribbon & yellow sundress (running kid)', 'Magenta #FF00FF key · 4×4 (D/L/R/U) · Ambient NPC'],
     ['baker_woman', 'Villager Baker Woman', '/src/assets/images/p1_villager_baker_woman_walk_1797778402709.jpg', 'White linen cap, cream blouse & terracotta apron (R4C2 front)', 'Magenta #FF00FF key · 4×4 (Copy R4C4 → R4C2)'],
     ['fisherman', 'Villager Fisherman', '/src/assets/images/p1_villager_fisherman_walk_1797778402658.jpg', 'Teal knit beanie, bushy beard & slate jacket', 'Magenta #FF00FF key · 4×4 (D/L/R/U) · Ambient NPC'],
     ['lumberjack', 'Villager Lumberjack', '/src/assets/images/p1_villager_lumberjack_walk_1797778403526.jpg', 'Plaid flannel shirt, suspenders & bearded woodcutter', 'Magenta #FF00FF key · 4×4 (D/L/R/U) · Ambient NPC'],
@@ -3899,21 +3901,21 @@ const COMMUNITY_AUDIO_ASSETS: AudioAsset[] = [
   },
   {
     id: 'Farming_World_SFX/door_open_wood.wav',
-    name: 'Wooden Door Open & Creak (Original · CC0)',
-    filename: 'door_open_wood.wav',
+    name: 'Wooden Door Open (Custom Upload)',
+    filename: 'door_open_31c937f0.mp3',
     category: 'Farming_World_SFX',
     categoryLabel: 'Farming & World',
-    bytes: 141164,
-    url: `${CC0_AUDIO_BASE}/Farming_World_SFX/door_open_wood.wav`,
+    bytes: 118700,
+    url: '/assets/aistudio/door_open_31c937f0.mp3',
   },
   {
     id: 'Farming_World_SFX/door_close_wood.wav',
-    name: 'Wooden Door Close & Latch (Original · CC0)',
-    filename: 'door_close_wood.wav',
+    name: 'Wooden Door Close (Custom Upload)',
+    filename: 'door_close_1f9af8d1.mp3',
     category: 'Farming_World_SFX',
     categoryLabel: 'Farming & World',
-    bytes: 74132,
-    url: `${CC0_AUDIO_BASE}/Farming_World_SFX/door_close_wood.wav`,
+    bytes: 87771,
+    url: '/assets/aistudio/door_close_1f9af8d1.mp3',
   },
   // Milestone Fanfares (Original CC0)
   {

@@ -102,11 +102,47 @@ export interface NpcPatrolDef {
   role: string;
   walkSrc: string;
   color: string;
-  /** Waypoints in tile coords (loops smoothly back and forth) */
+  /** Waypoints in tile coords (ping-pong, or continuous closed loop if loop=true) */
   waypoints: { x: number; y: number }[];
   speed: number; // tiles per second
   /** Starting phase 0..1 */
   phase: number;
+  /** Continuous closed-loop route (ideal for children chasing each other) */
+  loop?: boolean;
+  /** Ambient non-interactable NPC (no name tag / click interaction) */
+  nonInteractable?: boolean;
+  /** Visual character sizing category */
+  kind?: 'adult' | 'child';
+  /** Faster stride, playful bounce & heel dust puffs */
+  isRunning?: boolean;
+  /** Sprite height multiplier (default 1.0) */
+  scale?: number;
+}
+
+export interface GossipMemberDef {
+  id: string;
+  name: string;
+  walkSrc: string;
+  /** Offset from group center in tiles */
+  dx: number;
+  dy: number;
+  /** Facing row in 4×4 sheet: 0=Down, 1=Left, 2=Right, 3=Up */
+  facingRow: 0 | 1 | 2 | 3;
+  color: string;
+}
+
+export interface GossipGroupDef {
+  id: string;
+  label: string;
+  x: number;
+  y: number;
+  /** Duration of one speaker turn in seconds */
+  cycleSec: number;
+  /** Time phase offset in seconds */
+  phaseSec: number;
+  /** Short rotating gossip lines displayed above active speaker */
+  lines: string[];
+  members: GossipMemberDef[];
 }
 
 export interface ExitConnector {
@@ -141,6 +177,7 @@ export interface VillageTemplatePreset {
   placements: VillagePlacement[];
   decors: DecorPlacement[];
   npcPatrols: NpcPatrolDef[];
+  gossipGroups: GossipGroupDef[];
   exits: ExitConnector[];
 }
 
@@ -1014,6 +1051,202 @@ const SHARED_NPCS: NpcPatrolDef[] = [
     speed: 0.75,
     phase: 0.2,
   },
+  // ── Non-interactable Village Children Running Around (Playing Tag) ──
+  {
+    id: 'kid_bimo',
+    name: 'Anak Desa',
+    role: 'Non-interaktif · Berlari',
+    walkSrc: '/src/assets/images/p1_villager_child_boy_blue_1798028395105.jpg',
+    color: '#3b82f6',
+    waypoints: [
+      { x: 27.6, y: 21.6 },
+      { x: 36.2, y: 21.6 },
+      { x: 36.2, y: 23.3 },
+      { x: 27.6, y: 23.3 },
+    ],
+    speed: 3.15,
+    phase: 0.0,
+    loop: true,
+    nonInteractable: true,
+    kind: 'child',
+    isRunning: true,
+    scale: 0.78,
+  },
+  {
+    id: 'kid_nina',
+    name: 'Anak Desa',
+    role: 'Non-interaktif · Berlari',
+    walkSrc: '/src/assets/images/p1_villager_child_girl_yellow_1798028393412.jpg',
+    color: '#eab308',
+    waypoints: [
+      { x: 27.6, y: 21.6 },
+      { x: 36.2, y: 21.6 },
+      { x: 36.2, y: 23.3 },
+      { x: 27.6, y: 23.3 },
+    ],
+    speed: 3.15,
+    phase: 0.87,
+    loop: true,
+    nonInteractable: true,
+    kind: 'child',
+    isRunning: true,
+    scale: 0.76,
+  },
+  {
+    id: 'kid_raka',
+    name: 'Anak Desa',
+    role: 'Non-interaktif · Berlari',
+    walkSrc: '/src/assets/images/p1_villager_child_boy_walk_1797757430200.jpg',
+    color: '#22c55e',
+    waypoints: [
+      { x: 19.6, y: 29.4 },
+      { x: 30.6, y: 29.4 },
+      { x: 30.6, y: 30.6 },
+      { x: 19.6, y: 30.6 },
+    ],
+    speed: 2.95,
+    phase: 0.14,
+    loop: true,
+    nonInteractable: true,
+    kind: 'child',
+    isRunning: true,
+    scale: 0.78,
+  },
+  {
+    id: 'kid_sari',
+    name: 'Anak Desa',
+    role: 'Non-interaktif · Berlari',
+    walkSrc: '/src/assets/images/p1_villager_child_girl_walk_1797778401728.jpg',
+    color: '#ec4899',
+    waypoints: [
+      { x: 19.6, y: 29.4 },
+      { x: 30.6, y: 29.4 },
+      { x: 30.6, y: 30.6 },
+      { x: 19.6, y: 30.6 },
+    ],
+    speed: 2.95,
+    phase: 0.02,
+    loop: true,
+    nonInteractable: true,
+    kind: 'child',
+    isRunning: true,
+    scale: 0.76,
+  },
+];
+
+// ── Ambient Village Gossip Clusters (Animated Chatting & Whisper Bubbles) ──
+const SHARED_GOSSIP_GROUPS: GossipGroupDef[] = [
+  {
+    id: 'gossip_plaza_north',
+    label: 'Rumor Alun-Alun',
+    x: 36.2,
+    y: 14.9,
+    cycleSec: 3.0,
+    phaseSec: 0.2,
+    lines: [
+      'Ssst, dengar kabar baru?',
+      'Ih, masa sih?!',
+      'Harga gandum naik lagi!',
+      'Pantesan pasar rame ya~',
+    ],
+    members: [
+      {
+        id: 'gw_market',
+        name: 'Ibu Pasar',
+        walkSrc: '/src/assets/images/p1_villager_market_woman_walk_1797757429027.jpg',
+        dx: -0.68,
+        dy: 0,
+        facingRow: 2,
+        color: '#ca8a04',
+      },
+      {
+        id: 'gw_grandma',
+        name: 'Nenek',
+        walkSrc: '/src/assets/images/p1_villager_grandma_walk_1797757427102.jpg',
+        dx: 0.68,
+        dy: 0,
+        facingRow: 1,
+        color: '#94a3b8',
+      },
+    ],
+  },
+  {
+    id: 'gossip_market_road',
+    label: 'Obrolan Jalan Pasar',
+    x: 20.6,
+    y: 22.4,
+    cycleSec: 3.3,
+    phaseSec: 1.4,
+    lines: [
+      'Hutan timur agak ramai.',
+      'Tadi malam ada cahaya!',
+      'Panen musim ini bagus~',
+      'Hmm, benar juga ya...',
+    ],
+    members: [
+      {
+        id: 'gw_herbalist',
+        name: 'Herbalis',
+        walkSrc: '/src/assets/images/p1_villager_herbalist_walk_1797778402805.jpg',
+        dx: -0.72,
+        dy: 0,
+        facingRow: 2,
+        color: '#15803d',
+      },
+      {
+        id: 'gw_elder',
+        name: 'Tetua',
+        walkSrc: '/src/assets/images/p1_villager_elder_man_walk_1797757426357.jpg',
+        dx: 0.72,
+        dy: 0,
+        facingRow: 1,
+        color: '#b45309',
+      },
+    ],
+  },
+  {
+    id: 'gossip_south_lane',
+    label: 'Gosip Warga Selatan',
+    x: 37.8,
+    y: 29.9,
+    cycleSec: 2.8,
+    phaseSec: 0.7,
+    lines: [
+      'Kabar dari dermaga nih!',
+      'Waduh, seriusan tuh?',
+      'Stok kayu hampir habis.',
+      'Haha, iya katanya gitu!',
+    ],
+    members: [
+      {
+        id: 'gw_merchant',
+        name: 'Pedagang',
+        walkSrc: '/src/assets/images/p1_villager_merchant_walk_1797778403229.jpg',
+        dx: -0.78,
+        dy: 0.08,
+        facingRow: 2,
+        color: '#a16207',
+      },
+      {
+        id: 'gw_farmer',
+        name: 'Petani',
+        walkSrc: '/src/assets/images/p1_villager_farmer_man_walk_1797757428551.jpg',
+        dx: 0.78,
+        dy: 0.08,
+        facingRow: 1,
+        color: '#2563eb',
+      },
+      {
+        id: 'gw_lumber',
+        name: 'Penebang',
+        walkSrc: '/src/assets/images/p1_villager_lumberjack_walk_1797778403526.jpg',
+        dx: 0.0,
+        dy: -0.72,
+        facingRow: 0,
+        color: '#b91c1c',
+      },
+    ],
+  },
 ];
 
 function makeValleyPreset(): VillageTemplatePreset {
@@ -1599,6 +1832,7 @@ function makeValleyPreset(): VillageTemplatePreset {
       { id: 'chick_2', cropKey: 'animal_chicken', fixed: true, x: 13.0, y: 19.4, scale: 1.05 },
     ],
     npcPatrols: SHARED_NPCS,
+    gossipGroups: SHARED_GOSSIP_GROUPS,
     exits: SHARED_EXITS,
   };
 }
@@ -1715,7 +1949,17 @@ export function buildVillageLayoutJson(
       id: n.id,
       name: n.name,
       role: n.role,
+      nonInteractable: Boolean(n.nonInteractable),
+      isRunning: Boolean(n.isRunning),
+      loop: Boolean(n.loop),
       waypoints: n.waypoints,
+    })),
+    gossipGroups: preset.gossipGroups.map((g) => ({
+      id: g.id,
+      label: g.label,
+      position: { x: g.x, y: g.y },
+      members: g.members.map((m) => ({ id: m.id, name: m.name, facingRow: m.facingRow })),
+      sampleLines: g.lines,
     })),
   };
   return JSON.stringify(payload, null, 2);

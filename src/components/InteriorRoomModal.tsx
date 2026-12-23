@@ -588,10 +588,10 @@ function moveWithCollision(
 function playDoorSfx(kind: 'open' | 'close'): void {
   const url =
     kind === 'open'
-      ? '/assets/audio/community_cc0/Farming_World_SFX/door_open_wood.wav?v=2'
-      : '/assets/audio/community_cc0/Farming_World_SFX/door_close_wood.wav';
+      ? '/assets/aistudio/door_open_31c937f0.mp3'
+      : '/assets/aistudio/door_close_1f9af8d1.mp3';
   const audio = new Audio(url);
-  audio.volume = kind === 'open' ? 0.65 : 0.5;
+  audio.volume = kind === 'open' ? 0.28 : 0.25;
   audio.play().catch(() => {});
 }
 

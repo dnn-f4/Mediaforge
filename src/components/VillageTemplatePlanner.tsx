@@ -11,6 +11,7 @@ import {
   Grid,
   Layers,
   MapPin,
+  MessageCircle,
   Moon,
   Pause,
   Play,
@@ -35,6 +36,8 @@ import {
   VILLAGE_TILE_PX,
   buildVillageLayoutJson,
   resolveSeasonalCropKey,
+  type GossipGroupDef,
+  type GossipMemberDef,
   type NpcPatrolDef,
   type PlayerHouseStage,
   type SeasonId,
@@ -573,33 +576,48 @@ function traceGazeboIslandPath(
   ctx.closePath();
 }
 
-/** Computes ping-pong position and facing row along an NPC patrol path */
-function samplePatrol(npc: NpcPatrolDef, elapsedSec: number): { x: number; y: number; row: number; col: number } {
+/** Computes ping-pong (or closed-loop) position, facing row, and running hop along an NPC patrol path */
+function samplePatrol(
+  npc: NpcPatrolDef,
+  elapsedSec: number
+): { x: number; y: number; row: number; col: number; dx: number; dy: number; hopPx: number } {
   const pts = npc.waypoints;
-  if (pts.length === 1) return { x: pts[0].x, y: pts[0].y, row: 0, col: 0 };
+  if (pts.length === 1) {
+    return { x: pts[0].x, y: pts[0].y, row: 0, col: 0, dx: 0, dy: 0, hopPx: 0 };
+  }
+  const segPts = npc.loop ? [...pts, pts[0]] : pts;
   const segLens: number[] = [];
   let totalLen = 0;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const len = Math.hypot(pts[i + 1].x - pts[i].x, pts[i + 1].y - pts[i].y);
+  for (let i = 0; i < segPts.length - 1; i++) {
+    const len = Math.hypot(segPts[i + 1].x - segPts[i].x, segPts[i + 1].y - segPts[i].y);
     segLens.push(len);
     totalLen += len;
   }
-  if (totalLen <= 0.001) return { x: pts[0].x, y: pts[0].y, row: 0, col: 0 };
+  if (totalLen <= 0.001) {
+    return { x: pts[0].x, y: pts[0].y, row: 0, col: 0, dx: 0, dy: 0, hopPx: 0 };
+  }
 
-  const raw = (elapsedSec * npc.speed + npc.phase * totalLen * 2) % (totalLen * 2);
-  const forward = raw <= totalLen;
-  let dist = forward ? raw : totalLen * 2 - raw;
+  let dist = 0;
+  let forward = true;
+  if (npc.loop) {
+    dist = (elapsedSec * npc.speed + npc.phase * totalLen) % totalLen;
+    forward = true;
+  } else {
+    const raw = (elapsedSec * npc.speed + npc.phase * totalLen * 2) % (totalLen * 2);
+    forward = raw <= totalLen;
+    dist = forward ? raw : totalLen * 2 - raw;
+  }
 
-  let sx = pts[0].x;
-  let sy = pts[0].y;
+  let sx = segPts[0].x;
+  let sy = segPts[0].y;
   let dx = 1;
   let dy = 0;
   for (let i = 0; i < segLens.length; i++) {
     const len = segLens[i];
     if (dist <= len || i === segLens.length - 1) {
       const t = len > 0 ? Math.min(1, Math.max(0, dist / len)) : 0;
-      const a = pts[i];
-      const b = pts[i + 1];
+      const a = segPts[i];
+      const b = segPts[i + 1];
       sx = a.x + (b.x - a.x) * t;
       sy = a.y + (b.y - a.y) * t;
       dx = forward ? b.x - a.x : a.x - b.x;
@@ -615,8 +633,10 @@ function samplePatrol(npc: NpcPatrolDef, elapsedSec: number): { x: number; y: nu
   } else {
     row = dy >= 0 ? 0 : 3; // Down / Up
   }
-  const col = Math.floor(elapsedSec * 5 + npc.phase * 10) % 4;
-  return { x: sx, y: sy, row, col };
+  const strideFps = npc.isRunning ? 9.5 : 5;
+  const col = Math.floor(elapsedSec * strideFps + npc.phase * 10) % 4;
+  const hopPx = npc.isRunning ? Math.abs(Math.sin(elapsedSec * 15 + npc.phase * 22)) * 2.5 : 0;
+  return { x: sx, y: sy, row, col, dx, dy, hopPx };
 }
 
 function createInitialParticles(count: number, w: number, h: number): AmbientParticle[] {
@@ -748,6 +768,7 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
   const [showZones, setShowZones] = useState(false);
   const [showLabels, setShowLabels] = useState(true);
   const [showNpcs, setShowNpcs] = useState(true);
+  const [showGossip, setShowGossip] = useState(true);
   const [showShadows, setShowShadows] = useState(true);
   const [showCloudShadows, setShowCloudShadows] = useState(true);
   const [isAnimating, setIsAnimating] = useState(true);
@@ -805,7 +826,10 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
     const srcSet = new Set<string>();
     Object.values(BIOME_TILE_CROPS).forEach((c) => srcSet.add(c.src));
     Object.values(SPRITE_CROPS).forEach((c) => srcSet.add(c.src));
-    VILLAGE_PRESETS.forEach((p) => p.npcPatrols.forEach((n) => srcSet.add(n.walkSrc)));
+    VILLAGE_PRESETS.forEach((p) => {
+      p.npcPatrols.forEach((n) => srcSet.add(n.walkSrc));
+      p.gossipGroups.forEach((g) => g.members.forEach((m) => srcSet.add(m.walkSrc)));
+    });
     const uniqueSrcs = Array.from(srcSet);
     setTotalSrcCount(uniqueSrcs.length);
     let loaded = 0;
@@ -2371,11 +2395,12 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
         for (let y = 5; y < VILLAGE_GRID_H; y += 5) ctx.fillText(String(y), 3, y * T + 11);
       }
 
-      // 7. Build Y-Sorted Draw Queue (Buildings + Props/Trees + Walking NPCs!)
+      // 7. Build Y-Sorted Draw Queue (Buildings + Props/Trees + Walking NPCs + Gossiping Villagers!)
       type DrawItem =
         | { kind: 'building'; sortY: number; p: VillagePlacement }
         | { kind: 'decor'; sortY: number; x: number; y: number; cropKey: string; scale: number; isTree: boolean; isCampfire: boolean }
-        | { kind: 'npc'; sortY: number; npc: NpcPatrolDef; x: number; y: number; row: number; col: number };
+        | { kind: 'npc'; sortY: number; npc: NpcPatrolDef; x: number; y: number; row: number; col: number; dx: number; dy: number; hopPx: number }
+        | { kind: 'gossip_member'; sortY: number; group: GossipGroupDef; member: GossipMemberDef; memberIdx: number; x: number; y: number; isSpeaking: boolean };
 
       const drawList: DrawItem[] = [];
       for (const p of resolvedPlacements) {
@@ -2409,6 +2434,29 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
             y: pos.y,
             row: pos.row,
             col: pos.col,
+            dx: pos.dx,
+            dy: pos.dy,
+            hopPx: pos.hopPx,
+          });
+        }
+      }
+      if (showGossip) {
+        for (const group of activePreset.gossipGroups) {
+          const turnIndex = Math.floor((elapsedSec + group.phaseSec) / group.cycleSec);
+          const activeIdx = ((turnIndex % group.members.length) + group.members.length) % group.members.length;
+          group.members.forEach((member, memberIdx) => {
+            const mx = group.x + member.dx;
+            const my = group.y + member.dy;
+            drawList.push({
+              kind: 'gossip_member',
+              sortY: my,
+              group,
+              member,
+              memberIdx,
+              x: mx,
+              y: my,
+              isSpeaking: memberIdx === activeIdx,
+            });
           });
         }
       }
@@ -2451,6 +2499,15 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
             ctx.drawImage(sil, -dw / 2, -dh, dw, dh);
             ctx.restore();
           } else if (item.kind === 'npc') {
+            const px = item.x * T;
+            const py = item.y * T;
+            const scale = item.npc.scale ?? 1;
+            const shrink = item.npc.isRunning ? 1 - (item.hopPx / 12) : 1;
+            ctx.fillStyle = `rgb(${ts.shadowRgb})`;
+            ctx.beginPath();
+            ctx.ellipse(px + (ts.skewX * -6), py - 1, 7 * scale * shrink, 3.2 * scale * shrink, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (item.kind === 'gossip_member') {
             const px = item.x * T;
             const py = item.y * T;
             ctx.fillStyle = `rgb(${ts.shadowRgb})`;
@@ -2527,8 +2584,28 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
           const sheet = getWalkSheet(item.npc.walkSrc);
           const px = item.x * T;
           const py = item.y * T;
+          const scale = item.npc.scale ?? 1;
+          const dh = Math.round(30 * scale);
+
+          // Trailing heel dust puffs for energetic running children
+          if (item.npc.isRunning && isAnimating) {
+            const dLen = Math.hypot(item.dx, item.dy) || 1;
+            const bx = -item.dx / dLen;
+            const by = -item.dy / dLen;
+            ctx.save();
+            for (let k = 0; k < 2; k++) {
+              const pPhase = (elapsedSec * 4.5 + item.npc.phase * 10 + k * 0.5) % 1;
+              const dist = 5 + pPhase * 11;
+              const rad = (1.6 + pPhase * 2.2) * scale;
+              ctx.fillStyle = `rgba(245, 240, 224, ${(1 - pPhase) * 0.55})`;
+              ctx.beginPath();
+              ctx.arc(px + bx * dist + (k - 0.5) * 3, py - 1 + by * (dist * 0.5) - pPhase * 2.5, rad, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+
           if (sheet) {
-            const dh = 30;
             const dw = (sheet.cellW / sheet.cellH) * dh;
             ctx.drawImage(
               sheet.canvas,
@@ -2537,14 +2614,49 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
               sheet.cellW,
               sheet.cellH,
               Math.round(px - dw / 2),
-              Math.round(py - dh + 3),
+              Math.round(py - dh + 3 - item.hopPx),
               Math.round(dw),
               Math.round(dh)
             );
           } else {
             ctx.fillStyle = item.npc.color;
             ctx.beginPath();
-            ctx.arc(px, py - 8, 6, 0, Math.PI * 2);
+            ctx.arc(px, py - 8 - item.hopPx, 6 * scale, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        } else if (item.kind === 'gossip_member') {
+          const sheet = getWalkSheet(item.member.walkSrc);
+          // Conversational lean toward group center + talking nod bounce
+          const toCx = item.group.x - item.x;
+          const toCy = item.group.y - item.y;
+          const distC = Math.hypot(toCx, toCy) || 1;
+          const talkWave = isAnimating
+            ? Math.sin(elapsedSec * (item.isSpeaking ? 9.5 : 3.2) + item.memberIdx * 2.1 + item.group.phaseSec)
+            : 0;
+          const leanAmt = item.isSpeaking ? 1.8 + talkWave * 0.9 : Math.max(0, talkWave) * 0.5;
+          const bobY = item.isSpeaking && isAnimating ? Math.abs(Math.sin(elapsedSec * 7.5 + item.group.phaseSec)) * 1.9 : 0;
+          const px = item.x * T + (toCx / distC) * leanAmt;
+          const py = item.y * T + (toCy / distC) * (leanAmt * 0.5);
+          if (sheet) {
+            const dh = 30;
+            const dw = (sheet.cellW / sheet.cellH) * dh;
+            // Subtle idle stance (column 0, or quick gesture frame while actively speaking)
+            const animCol = item.isSpeaking && isAnimating && Math.sin(elapsedSec * 4.5 + item.group.phaseSec) > 0.35 ? 1 : 0;
+            ctx.drawImage(
+              sheet.canvas,
+              animCol * sheet.cellW,
+              item.member.facingRow * sheet.cellH,
+              sheet.cellW,
+              sheet.cellH,
+              Math.round(px - dw / 2),
+              Math.round(py - dh + 3 - bobY),
+              Math.round(dw),
+              Math.round(dh)
+            );
+          } else {
+            ctx.fillStyle = item.member.color;
+            ctx.beginPath();
+            ctx.arc(px, py - 8 - bobY, 6, 0, Math.PI * 2);
             ctx.fill();
           }
         }
@@ -2977,11 +3089,12 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       ctx.fillStyle = vig;
       ctx.fillRect(0, 0, W, H);
 
-      // 12. Optional NPC Floating Name Tags
+      // 12. Optional NPC Floating Name Tags (skip non-interactable ambient children!)
       if (showNpcs && showLabels) {
         ctx.font = '600 9.5px ui-sans-serif, system-ui, sans-serif';
         ctx.textAlign = 'center';
         for (const npc of activePreset.npcPatrols) {
+          if (npc.nonInteractable) continue;
           const pos = samplePatrol(npc, elapsedSec);
           const nx = pos.x * T;
           const ny = pos.y * T - 32;
@@ -2994,6 +3107,101 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
           ctx.fillText(npc.name, nx, ny + 1);
         }
         ctx.textAlign = 'left';
+      }
+
+      // 12b. Animated Gossip Speech Bubbles & Whisper Dots (above active speakers)
+      if (showGossip) {
+        ctx.save();
+        for (const group of activePreset.gossipGroups) {
+          const totalT = elapsedSec + group.phaseSec;
+          const turnIndex = Math.floor(totalT / group.cycleSec);
+          const turnProgress = (totalT % group.cycleSec) / group.cycleSec;
+          const activeIdx = ((turnIndex % group.members.length) + group.members.length) % group.members.length;
+          const speaker = group.members[activeIdx];
+          const sx = (group.x + speaker.dx) * T;
+          const floatOffset = isAnimating ? Math.sin(elapsedSec * 4.2 + group.phaseSec) * 1.6 : 0;
+          const sy = (group.y + speaker.dy) * T - 38 + floatOffset;
+
+          // Smooth pop-in / fade-out envelope for each gossip turn
+          const env = isAnimating
+            ? turnProgress < 0.1
+              ? turnProgress / 0.1
+              : turnProgress > 0.86
+                ? (1 - turnProgress) / 0.14
+                : 1
+            : 1;
+          ctx.globalAlpha = Math.max(0, Math.min(1, env));
+
+          // Alternate between crisp whisper dots bubble and short gossip line bubble
+          const showTextLine = showLabels && turnIndex % 2 === 0;
+          if (showTextLine) {
+            const line = group.lines[((turnIndex >> 1) % group.lines.length + group.lines.length) % group.lines.length];
+            ctx.font = '600 9px ui-sans-serif, system-ui, sans-serif';
+            const tw = ctx.measureText(line).width;
+            const bw = tw + 14;
+            const bh = 16;
+            const bx = Math.max(6, Math.min(W - bw - 6, sx - bw / 2));
+            const by = sy - bh;
+            ctx.fillStyle = 'rgba(255, 252, 240, 0.96)';
+            ctx.strokeStyle = 'rgba(120, 88, 52, 0.68)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 6);
+            ctx.fill();
+            ctx.stroke();
+            // Speech tail pointing down to speaker
+            ctx.beginPath();
+            ctx.moveTo(sx - 3, by + bh - 0.5);
+            ctx.lineTo(sx, by + bh + 4);
+            ctx.lineTo(sx + 3, by + bh - 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.fillStyle = '#3b2b1d';
+            ctx.textAlign = 'left';
+            ctx.fillText(line, bx + 7, by + 11);
+          } else {
+            // Compact animated gossip ellipsis bubble (works cleanly even when Labels are off!)
+            const bw = 26;
+            const bh = 14;
+            const bx = sx - bw / 2;
+            const by = sy - bh;
+            ctx.fillStyle = 'rgba(255, 252, 240, 0.95)';
+            ctx.strokeStyle = 'rgba(120, 88, 52, 0.65)';
+            ctx.lineWidth = 1.1;
+            ctx.beginPath();
+            ctx.roundRect(bx, by, bw, bh, 7);
+            ctx.fill();
+            ctx.stroke();
+            ctx.beginPath();
+            ctx.moveTo(sx - 2.5, by + bh - 0.5);
+            ctx.lineTo(sx, by + bh + 3.5);
+            ctx.lineTo(sx + 2.5, by + bh - 0.5);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            for (let d = 0; d < 3; d++) {
+              const pulse = isAnimating ? Math.max(0, Math.sin(elapsedSec * 7.5 - d * 0.9)) : 0.4;
+              ctx.fillStyle = d === 0 ? '#ea580c' : d === 1 ? '#b45309' : '#78350f';
+              ctx.beginPath();
+              ctx.arc(sx - 6 + d * 6, by + bh / 2 - pulse * 1.6, 1.55 + pulse * 0.45, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+
+          // Subtle listener reaction mark (tiny "!" / "~" above non-speaking neighbor)
+          const listenerIdx = (activeIdx + 1) % group.members.length;
+          const listener = group.members[listenerIdx];
+          if (turnProgress > 0.35 && turnProgress < 0.78) {
+            const lx = (group.x + listener.dx) * T + 7;
+            const ly = (group.y + listener.dy) * T - 33 + floatOffset * 0.5;
+            ctx.fillStyle = turnIndex % 2 === 0 ? '#f97316' : '#ec4899';
+            ctx.font = 'bold 10px ui-sans-serif, system-ui, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(turnIndex % 2 === 0 ? '!' : '♪', lx, ly);
+          }
+        }
+        ctx.restore();
       }
 
       // 13. Optional Building Labels
@@ -3047,6 +3255,7 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       showZones,
       showLabels,
       showNpcs,
+      showGossip,
       showShadows,
       showCloudShadows,
       isAnimating,
@@ -3404,6 +3613,19 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
             >
               <Users className="h-3.5 w-3.5" />
               NPC
+            </button>
+            <button
+              type="button"
+              onClick={() => setShowGossip((v) => !v)}
+              className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
+                showGossip
+                  ? 'border-[#161618] bg-[#161618] text-white'
+                  : 'border-[#d4d4cf] bg-white text-[#52525b] hover:text-[#161618]'
+              }`}
+              title="Tampilkan animasi warga sedang bergosip"
+            >
+              <MessageCircle className="h-3.5 w-3.5" />
+              Gosip
             </button>
             <button
               type="button"
