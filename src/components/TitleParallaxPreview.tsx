@@ -757,6 +757,8 @@ export function TitleParallaxPreview() {
                   <img
                     src={logoUrl}
                     alt="Aetheria"
+                    loading="lazy"
+                    decoding="async"
                     className="pixelated w-[39%] max-w-[500px] select-none drop-shadow-[0_5px_0_rgba(22,16,32,0.45)]"
                   />
                 )}
@@ -908,6 +910,8 @@ export function TitleParallaxPreview() {
                 <img
                   src={REFERENCE_SRC}
                   alt="User-supplied title screen layout reference"
+                  loading="lazy"
+                  decoding="async"
                   className="mt-3 w-full rounded-xl border border-[#e4e4e0] object-cover"
                 />
               </div>

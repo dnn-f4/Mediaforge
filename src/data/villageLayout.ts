@@ -410,6 +410,11 @@ export const SPRITE_CROPS: Record<string, SpriteCropDef> = {
     assetId: 'p1-village-gate-bridges',
     day: { x0: 0.02, y0: 0.03, x1: 0.49, y1: 0.48 },
   },
+  gate_east_ew: {
+    src: '/src/assets/images/p1_east_gate_ew.png',
+    assetId: 'p1-east-gate-ew',
+    day: { x0: 0, y0: 0, x1: 1, y1: 1 },
+  },
   bridge_wood_h: {
     src: '/src/assets/images/p1_village_gate_bridges_noshadow.png',
     assetId: 'p1-village-gate-bridges',
@@ -1273,7 +1278,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         w: 4,
         h: 4,
         chimney: { rx: 0.16, ry: 0.2 },
-        interiorId: 'p1-room-template-player-house',
+        interiorId: 'p1-room-template-house-rowan',
         nightGlow: { rx: 0.55, ry: 0.62, radius: 48 },
       },
       {
@@ -1371,11 +1376,11 @@ function makeValleyPreset(): VillageTemplatePreset {
         shortLabel: 'Gerbang Timur',
         category: 'infra',
         ownerOrRole: 'Akses ke Hutan Sihir & Dungeon',
-        cropKey: 'gate_wood',
-        x: 56,
-        y: 19,
-        w: 6,
-        h: 4,
+        cropKey: 'gate_east_ew',
+        x: 56.2,
+        y: 18.9,
+        w: 4.1,
+        h: 7.2,
         nightGlow: { rx: 0.5, ry: 0.5, radius: 70 },
       },
       // South Residential Row (6 NPC Houses)
@@ -1433,7 +1438,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 24,
         w: 4,
         h: 4,
-        interiorId: 'p1-room-template-general-store',
+        interiorId: 'p1-room-template-house-fiora',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 50 },
       },
       {
@@ -1461,7 +1466,7 @@ function makeValleyPreset(): VillageTemplatePreset {
         y: 24,
         w: 4,
         h: 4,
-        interiorId: 'p1-room-template-player-house',
+        interiorId: 'p1-room-template-house-kael',
         nightGlow: { rx: 0.5, ry: 0.62, radius: 52 },
       },
       // Romantic Crystal-Lagoon Wedding Gazebo
@@ -1511,12 +1516,12 @@ function makeValleyPreset(): VillageTemplatePreset {
       { id: 'fp4', cropKey: 'wild_crystal_tree', fixed: true, x: 61.2, y: 15.2, scale: 3.1 },
       { id: 'fp4b', cropKey: 'wild_oak', fixed: true, x: 61.8, y: 18.2, scale: 3.2 },
       { id: 'fp4c', cropKey: 'wild_crystal_tree', fixed: true, x: 61.8, y: 26.2, scale: 3.0 },
-      { id: 'fp5', cropKey: 'wild_pine', fixed: true, x: 59, y: 25, scale: 3.3 },
+      { id: 'fp5', cropKey: 'wild_pine', fixed: true, x: 61.6, y: 25.8, scale: 3.3 },
       { id: 'fp5b', cropKey: 'wild_oak', fixed: true, x: 57.6, y: 28.2, scale: 3.2 },
       { id: 'fp5c', cropKey: 'wild_pine', fixed: true, x: 61.4, y: 29.0, scale: 3.3 },
       { id: 'fp5d', cropKey: 'wild_pine', fixed: true, x: 59.4, y: 6.6, scale: 2.9 },
       { id: 'fp6', cropKey: 'wild_glow_shroom', fixed: true, x: 55.2, y: 14.5, scale: 1.5 },
-      { id: 'fp7', cropKey: 'wild_glow_shroom', fixed: true, x: 58.6, y: 18, scale: 1.3 },
+      { id: 'fp7', cropKey: 'wild_glow_shroom', fixed: true, x: 61.2, y: 19.4, scale: 1.3 },
       { id: 'fp8', cropKey: 'wild_log', fixed: true, x: 55, y: 28, scale: 1.6 },
       { id: 'fp9', cropKey: 'wild_boulder', fixed: true, x: 58.5, y: 29, scale: 1.7 },
       // Crystal Grove Peninsula Props around Gazebo!
@@ -1570,7 +1575,7 @@ function makeValleyPreset(): VillageTemplatePreset {
       { id: 'bench_w', cropKey: 'bench', fixed: true, x: 26.5, y: 18, scale: 1.6 },
       { id: 'bench_e', cropKey: 'bench', fixed: true, x: 35.8, y: 18, scale: 1.6 },
       { id: 'sign_plaza', cropKey: 'signpost', fixed: true, x: 26.8, y: 20.6, scale: 1.5 },
-      { id: 'sign_gate', cropKey: 'signpost', fixed: true, x: 54.5, y: 24.4, scale: 1.5 },
+      { id: 'sign_gate', cropKey: 'signpost', fixed: true, x: 54.8, y: 24.4, scale: 1.5 },
       { id: 'planter_1', cropKey: 'planter', fixed: true, x: 26.5, y: 15.6, scale: 1.4 },
       { id: 'planter_2', cropKey: 'planter', fixed: true, x: 36, y: 15.6, scale: 1.4 },
       { id: 'l_1', cropKey: 'lantern_normal', seasonalSlot: 'lantern', x: 25.4, y: 20.2, scale: 1.7 },
@@ -1622,7 +1627,7 @@ function makeRadialPreset(): VillageTemplatePreset {
         case 'guild': return { ...p, x: 39, y: 8 };
         case 'house_rowan': return { ...p, x: 48, y: 10 };
         case 'house_rhea': return { ...p, x: 53, y: 10 };
-        case 'east_gate': return { ...p, x: 54, y: 19 };
+        case 'east_gate': return { ...p, x: 55.2, y: 18.9, w: 4.1, h: 7.2 };
         default: return p;
       }
     }),

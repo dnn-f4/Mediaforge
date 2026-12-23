@@ -1108,6 +1108,8 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                               <img
                                 src={entry.sprite.src}
                                 alt={`${pair.label} — ${entry.label}`}
+                                loading="lazy"
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
                               />
@@ -1146,6 +1148,8 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                       <img
                         src={sprite.src}
                         alt={item.label}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                       />
@@ -1184,6 +1188,8 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                             <img
                               src={sprite.src}
                               alt={`Female MC × ${slot.partner}`}
+                              loading="lazy"
+                              decoding="async"
                               referrerPolicy="no-referrer"
                               className="aspect-video w-full object-cover"
                             />
@@ -1236,6 +1242,8 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                         <img
                           src={sprite.src}
                           alt={`Male MC × ${slot.partner}`}
+                          loading="lazy"
+                          decoding="async"
                           referrerPolicy="no-referrer"
                           className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                         />
@@ -1297,6 +1305,8 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                               <img
                                 src={sprite.src}
                                 alt={`Wedding-Night: Female MC × ${slot.partner}`}
+                                loading="lazy"
+                                decoding="async"
                                 referrerPolicy="no-referrer"
                                 className="aspect-video w-full object-cover"
                               />
@@ -1349,6 +1359,8 @@ export function PropsRotationPreview({ onSelectSprite }: PropsRotationPreviewPro
                           <img
                             src={sprite.src}
                             alt={`Wedding-Night: Male MC × ${slot.partner}`}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="aspect-video w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
                           />

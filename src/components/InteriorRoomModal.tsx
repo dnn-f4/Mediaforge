@@ -5,6 +5,7 @@ import {
   DEFAULT_INTERIOR_CONFIG,
   INTERIOR_LAYOUTS,
   type InteriorCollider,
+  type InteriorOccluder,
 } from '../data/interiorLayout';
 import type { TimeOfDay, VillagePlacement } from '../data/villageLayout';
 
@@ -22,45 +23,110 @@ interface CleanWalkSheet {
   cellH: number;
 }
 
+interface BakedOccluder {
+  occ: InteriorOccluder;
+  canvas: HTMLCanvasElement;
+  maskCanvas: HTMLCanvasElement | null;
+  sx: number;
+  sy: number;
+  sw: number;
+  sh: number;
+}
+
 const CANVAS_W = 960;
 const CANVAS_H = 540;
 const MC_WALK_SRC = '/src/assets/images/p1_mc_female_walk_4x4_clean.png';
 
 // Compact boot-level collision hitbox (normalized to 16:9 canvas)
-const PLAYER_HALF_W = 0.012;
+const PLAYER_HALF_W = 0.011;
 const PLAYER_HALF_H = 0.010;
 const NPC_HALF_W = 0.016;
 const NPC_HALF_H = 0.012;
+// Visual rendered sprite half-width (matches dh≈66px / CANVAS_W=960) for accurate 2.5D overlap checks
+const PLAYER_VIS_HALF_W = 0.036;
+const NPC_VIS_HALF_W = 0.036;
 
 const OWNER_NPC_BY_BUILDING: Record<string, { name: string; src: string }> = {
   shop_bakery: { name: 'Mira', src: '/src/assets/images/p1_npc_mira_walk_4x4_1797757813916.jpg' },
   house_mira: { name: 'Mira', src: '/src/assets/images/p1_npc_mira_walk_4x4_1797757813916.jpg' },
   shop_apothecary: { name: 'Elara', src: '/src/assets/images/p1_npc_elara_walk_4x4_1797758038001.jpg' },
   house_elara: { name: 'Elara', src: '/src/assets/images/p1_npc_elara_walk_4x4_1797758038001.jpg' },
+  shop_blacksmith: { name: 'Rhea', src: '/src/assets/images/p1_npc_rhea_walk_4x4_1797758039428.jpg' },
+  house_rhea: { name: 'Rhea', src: '/src/assets/images/p1_npc_rhea_walk_4x4_1797758039428.jpg' },
   house_darius: { name: 'Darius', src: '/src/assets/images/p1_npc_darius_walk_4x4_1797758036537.jpg' },
   guild: { name: 'Aldric', src: '/src/assets/images/p1_npc_aldric_guildmaster_walk_4x4_1797870677548.jpg' },
   house_rowan: { name: 'Rowan', src: '/src/assets/images/p1_npc_rowan_walk_4x4_1797758041504.jpg' },
   house_kael: { name: 'Kael', src: '/src/assets/images/p1_npc_kael_walk_4x4_1797758034164.jpg' },
   house_lyra: { name: 'Lyra', src: '/src/assets/images/p1_npc_lyra_walk_4x4_1797736639931.jpg' },
   house_sera: { name: 'Sera', src: '/src/assets/images/p1_npc_sera_walk_4x4_1797757816227.jpg' },
+  house_fiora: { name: 'Fiora', src: '/src/assets/images/p1_npc_fiora_walk_4x4_1797758039567.jpg' },
 };
 
 const SHARED_TEMPLATE_IDS = new Set([
   'house_lyra',
-  'house_rowan',
   'house_rhea',
   'house_mira',
   'house_elara',
-  'house_fiora',
   'house_sera',
-  'house_kael',
 ]);
 
-function isMagentaBg(r: number, g: number, b: number): boolean {
-  return r >= 188 && b >= 188 && g <= 85 && Math.abs(r - b) <= 56;
+function isStrictMagenta(r: number, g: number, b: number): boolean {
+  return r >= 175 && b >= 175 && g <= 105 && Math.abs(r - b) <= 68;
 }
 
-/** Builds a clean room canvas, optionally flood-filling away outer #FF00FF backdrop margins */
+/** Matches JPEG-compressed magenta halos/fringes safely when constrained to edge-seeded BFS */
+function isSoftMagenta(r: number, g: number, b: number): boolean {
+  return (
+    isStrictMagenta(r, g, b) ||
+    (r >= 92 && b >= 92 && r > g + 30 && b > g + 30 && Math.abs(r - b) <= 84)
+  );
+}
+
+/** Removes 1px magenta halo fringes adjacent to transparency and despills remaining slight purple tint */
+function cleanupMagentaHalo(
+  d: Uint8ClampedArray,
+  w: number,
+  h: number,
+  passes = 2
+): void {
+  const N = w * h;
+  for (let pass = 0; pass < passes; pass++) {
+    const toClear: number[] = [];
+    for (let y = 0; y < h; y++) {
+      for (let x = 0; x < w; x++) {
+        const idx = y * w + x;
+        const o = idx * 4;
+        if (d[o + 3] <= 20) continue;
+        const nearTrans =
+          (x > 0 && d[(idx - 1) * 4 + 3] <= 20) ||
+          (x < w - 1 && d[(idx + 1) * 4 + 3] <= 20) ||
+          (y > 0 && d[(idx - w) * 4 + 3] <= 20) ||
+          (y < h - 1 && d[(idx + w) * 4 + 3] <= 20);
+        if (!nearTrans) continue;
+        const r = d[o];
+        const g = d[o + 1];
+        const b = d[o + 2];
+        if (r > g + 22 && b > g + 22 && Math.abs(r - b) <= 84) {
+          if (r > g + 38 && b > g + 38) {
+            toClear.push(o);
+          } else {
+            // Soft despill on border pixel
+            const neutral = Math.round(Math.min(r, b) * 0.65 + g * 0.35);
+            d[o] = Math.min(r, neutral + 6);
+            d[o + 2] = Math.min(b, neutral + 6);
+            d[o + 1] = Math.max(g, Math.round(neutral * 0.92));
+          }
+        }
+      }
+    }
+    for (let i = 0; i < toClear.length; i++) {
+      d[toClear[i] + 3] = 0;
+    }
+    if (toClear.length === 0 && pass >= 0 && N > 0) break;
+  }
+}
+
+/** Builds a clean room canvas, optionally flood-filling away outer #FF00FF backdrop margins & purple fringes */
 function buildRoomCanvas(img: HTMLImageElement, stripMagenta: boolean): HTMLCanvasElement | null {
   const c = document.createElement('canvas');
   c.width = CANVAS_W;
@@ -87,7 +153,7 @@ function buildRoomCanvas(img: HTMLImageElement, stripMagenta: boolean): HTMLCanv
   const trySeed = (idx: number) => {
     if (visited[idx]) return;
     const o = idx * 4;
-    if (isMagentaBg(d[o], d[o + 1], d[o + 2])) {
+    if (isSoftMagenta(d[o], d[o + 1], d[o + 2])) {
       visited[idx] = 1;
       queue[tail++] = idx;
     }
@@ -115,6 +181,7 @@ function buildRoomCanvas(img: HTMLImageElement, stripMagenta: boolean): HTMLCanv
   for (let i = 0; i < N; i++) {
     if (visited[i]) d[i * 4 + 3] = 0;
   }
+  cleanupMagentaHalo(d, CANVAS_W, CANVAS_H, 2);
   ctx.putImageData(imgData, 0, 0);
   return c;
 }
@@ -139,24 +206,252 @@ function buildKeyedWalkSheet(img: HTMLImageElement): CleanWalkSheet | null {
   ctx.drawImage(img, 0, 0, w, h);
   const data = ctx.getImageData(0, 0, w, h);
   const d = data.data;
+  const cellW = w / 4;
+  const cellH = h / 4;
+
+  // Stage 1: Clear unmistakable neon magenta anywhere inside the sheet (gaps between legs/arms/staffs)
   for (let i = 0; i < d.length; i += 4) {
     if (d[i + 3] <= 20) continue;
-    const r = d[i];
-    const g = d[i + 1];
-    const b = d[i + 2];
-    if (
-      isMagentaBg(r, g, b) ||
-      (r >= 150 && b >= 150 && g <= 115 && r > g + 55 && b > g + 55 && Math.abs(r - b) <= 64)
-    ) {
+    if (isStrictMagenta(d[i], d[i + 1], d[i + 2])) {
       d[i + 3] = 0;
     }
   }
+
+  // Stage 2: Edge-seeded BFS per 4x4 cell to strip softer JPEG-bled magenta background safely
+  const visited = new Uint8Array(w * h);
+  const queue = new Int32Array(w * h);
+  for (let row = 0; row < 4; row++) {
+    for (let col = 0; col < 4; col++) {
+      const x0 = Math.round(col * cellW);
+      const y0 = Math.round(row * cellH);
+      const x1 = Math.min(w, Math.round((col + 1) * cellW));
+      const y1 = Math.min(h, Math.round((row + 1) * cellH));
+      let head = 0;
+      let tail = 0;
+
+      const trySeed = (x: number, y: number) => {
+        if (x < x0 || x >= x1 || y < y0 || y >= y1) return;
+        const idx = y * w + x;
+        if (visited[idx]) return;
+        const o = idx * 4;
+        if (d[o + 3] <= 20 || isSoftMagenta(d[o], d[o + 1], d[o + 2])) {
+          visited[idx] = 1;
+          queue[tail++] = idx;
+        }
+      };
+
+      for (let x = x0; x < x1; x++) {
+        trySeed(x, y0);
+        trySeed(x, y1 - 1);
+      }
+      for (let y = y0; y < y1; y++) {
+        trySeed(x0, y);
+        trySeed(x1 - 1, y);
+      }
+      while (head < tail) {
+        const idx = queue[head++];
+        const x = idx % w;
+        const y = (idx - x) / w;
+        trySeed(x - 1, y);
+        trySeed(x + 1, y);
+        trySeed(x, y - 1);
+        trySeed(x, y + 1);
+      }
+      for (let y = y0; y < y1; y++) {
+        for (let x = x0; x < x1; x++) {
+          const idx = y * w + x;
+          if (visited[idx]) d[idx * 4 + 3] = 0;
+        }
+      }
+    }
+  }
+
+  // Stage 3: Remove leftover JPEG purple halo fringes & despill edges around hair/boots/cloak
+  cleanupMagentaHalo(d, w, h, 4);
   ctx.putImageData(data, 0, 0);
   return {
     canvas: c,
-    cellW: w / 4,
-    cellH: h / 4,
+    cellW,
+    cellH,
   };
+}
+
+/**
+ * Pre-bakes every 2.5D InteriorOccluder into an alpha-cutout sprite canvas ONCE per room load.
+ * Applies optional geometric clipping (ellipse/poly) and outline-aware BFS floor stripping
+ * so ONLY real opaque prop pixels (cake, register, leaves, scales, tables, chairs, arches)
+ * ever occlude characters behind them — never opaque floor or wall rectangles.
+ */
+function bakeOccluderCanvases(
+  roomCanvas: HTMLCanvasElement,
+  occluders: InteriorOccluder[]
+): BakedOccluder[] {
+  const roomCtx = roomCanvas.getContext('2d', { willReadFrequently: true });
+  if (!roomCtx) return [];
+  const fullData = roomCtx.getImageData(0, 0, CANVAS_W, CANVAS_H).data;
+
+  const sampleRoomRgb = (nx: number, ny: number): [number, number, number] => {
+    const px = Math.max(0, Math.min(CANVAS_W - 1, Math.round(nx * CANVAS_W)));
+    const py = Math.max(0, Math.min(CANVAS_H - 1, Math.round(ny * CANVAS_H)));
+    const i = (py * CANVAS_W + px) * 4;
+    return [fullData[i], fullData[i + 1], fullData[i + 2]];
+  };
+
+  return occluders.map((occ) => {
+    const sx = Math.max(0, Math.min(CANVAS_W - 1, Math.round(occ.x * CANVAS_W)));
+    const sy = Math.max(0, Math.min(CANVAS_H - 1, Math.round(occ.y * CANVAS_H)));
+    const sw = Math.max(1, Math.min(CANVAS_W - sx, Math.round(occ.w * CANVAS_W)));
+    const sh = Math.max(1, Math.min(CANVAS_H - sy, Math.round(occ.h * CANVAS_H)));
+
+    const c = document.createElement('canvas');
+    c.width = sw;
+    c.height = sh;
+    const ctx = c.getContext('2d', { willReadFrequently: Boolean(occ.stripFloor) });
+    if (!ctx) {
+      return { occ, canvas: c, maskCanvas: null, sx, sy, sw, sh };
+    }
+
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(roomCanvas, sx, sy, sw, sh, 0, 0, sw, sh);
+
+    // 0. Clear excluded rects (walls/dividers/shelves behind prop so they never bleed over characters)
+    if (occ.excludeRects && occ.excludeRects.length > 0) {
+      for (const er of occ.excludeRects) {
+        const ex = Math.round(er.x * CANVAS_W) - sx;
+        const ey = Math.round(er.y * CANVAS_H) - sy;
+        const ew = Math.round(er.w * CANVAS_W);
+        const eh = Math.round(er.h * CANVAS_H);
+        ctx.clearRect(ex, ey, ew, eh);
+      }
+    }
+
+    // 1. Optional geometric silhouette mask (ellipse / polygon)
+    if (occ.clipShape === 'ellipse') {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.beginPath();
+      ctx.ellipse(sw / 2, sh / 2, sw / 2, sh / 2, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    } else if (occ.clipShape === 'poly' && occ.clipPoints && occ.clipPoints.length >= 3) {
+      ctx.save();
+      ctx.globalCompositeOperation = 'destination-in';
+      ctx.beginPath();
+      occ.clipPoints.forEach(([px, py], i) => {
+        const lx = px * CANVAS_W - sx;
+        const ly = py * CANVAS_H - sy;
+        if (i === 0) ctx.moveTo(lx, ly);
+        else ctx.lineTo(lx, ly);
+      });
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+
+    // 2. Outline-aware floor/background BFS stripping (stops hard at crisp dark outlines)
+    if (occ.stripFloor && occ.stripFloor.samples.length > 0) {
+      const cfg = occ.stripFloor;
+      const tolSq = (cfg.tol ?? 54) * (cfg.tol ?? 54);
+      const outlineLuma = cfg.outlineLuma ?? 60;
+      const solidLimit =
+        cfg.solidY !== undefined
+          ? Math.max(0, Math.min(sh, Math.round(cfg.solidY * CANVAS_H) - sy))
+          : sh;
+      const edges = cfg.edges ?? ['top', 'left', 'right'];
+      const sampleColors = cfg.samples
+        .map(([ax, ay]) => sampleRoomRgb(ax, ay))
+        .filter(([r, g, b]) => 0.299 * r + 0.587 * g + 0.114 * b >= outlineLuma);
+
+      if (solidLimit > 0 && sampleColors.length > 0) {
+        const imgData = ctx.getImageData(0, 0, sw, sh);
+        const d = imgData.data;
+        const n = sw * sh;
+        const visited = new Uint8Array(n);
+        const queue = new Int32Array(n);
+        let head = 0;
+        let tail = 0;
+
+        const isRemovableFloor = (idx: number): boolean => {
+          const o = idx * 4;
+          if (d[o + 3] <= 20) return false;
+          const r = d[o];
+          const g = d[o + 1];
+          const b = d[o + 2];
+          const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+          // Hard-stop at crisp dark pixel-art prop outlines
+          if (luma < outlineLuma) return false;
+          for (let s = 0; s < sampleColors.length; s++) {
+            const sr = sampleColors[s][0];
+            const sg = sampleColors[s][1];
+            const sb = sampleColors[s][2];
+            const dr = r - sr;
+            const dg = g - sg;
+            const db = b - sb;
+            if (dr * dr + dg * dg + db * db <= tolSq) return true;
+          }
+          return false;
+        };
+
+        const trySeed = (lx: number, ly: number) => {
+          if (lx < 0 || lx >= sw || ly < 0 || ly >= solidLimit) return;
+          const idx = ly * sw + lx;
+          if (visited[idx]) return;
+          if (isRemovableFloor(idx)) {
+            visited[idx] = 1;
+            queue[tail++] = idx;
+          }
+        };
+
+        if (edges.includes('top')) {
+          for (let lx = 0; lx < sw; lx++) trySeed(lx, 0);
+        }
+        if (edges.includes('bottom') && solidLimit === sh) {
+          for (let lx = 0; lx < sw; lx++) trySeed(lx, sh - 1);
+        }
+        if (edges.includes('left')) {
+          for (let ly = 0; ly < solidLimit; ly++) trySeed(0, ly);
+        }
+        if (edges.includes('right')) {
+          for (let ly = 0; ly < solidLimit; ly++) trySeed(sw - 1, ly);
+        }
+
+        while (head < tail) {
+          const idx = queue[head++];
+          const lx = idx % sw;
+          const ly = (idx - lx) / sw;
+          if (lx > 0) trySeed(lx - 1, ly);
+          if (lx < sw - 1) trySeed(lx + 1, ly);
+          if (ly > 0) trySeed(lx, ly - 1);
+          if (ly + 1 < solidLimit) trySeed(lx, ly + 1);
+        }
+
+        for (let i = 0; i < n; i++) {
+          if (visited[i]) d[i * 4 + 3] = 0;
+        }
+        ctx.putImageData(imgData, 0, 0);
+      }
+    }
+
+    // 3. Pre-bake crisp translucent cyan silhouette mask for "Cek Barrier" inspection
+    let maskCanvas: HTMLCanvasElement | null = null;
+    const mc = document.createElement('canvas');
+    mc.width = sw;
+    mc.height = sh;
+    const mctx = mc.getContext('2d');
+    if (mctx) {
+      mctx.drawImage(c, 0, 0);
+      mctx.globalCompositeOperation = 'source-in';
+      mctx.fillStyle = occ.isDoor
+        ? 'rgba(16, 185, 129, 0.30)'
+        : occ.isArch
+          ? 'rgba(192, 132, 252, 0.34)'
+          : 'rgba(56, 189, 248, 0.28)';
+      mctx.fillRect(0, 0, sw, sh);
+      maskCanvas = mc;
+    }
+
+    return { occ, canvas: c, maskCanvas, sx, sy, sw, sh };
+  });
 }
 
 function overlapsBox(
@@ -293,10 +588,10 @@ function moveWithCollision(
 function playDoorSfx(kind: 'open' | 'close'): void {
   const url =
     kind === 'open'
-      ? '/assets/audio/community_cc0/Farming_World_SFX/door_open_wood.wav'
+      ? '/assets/audio/community_cc0/Farming_World_SFX/door_open_wood.wav?v=2'
       : '/assets/audio/community_cc0/Farming_World_SFX/door_close_wood.wav';
   const audio = new Audio(url);
-  audio.volume = 0.45;
+  audio.volume = kind === 'open' ? 0.65 : 0.5;
   audio.play().catch(() => {});
 }
 
@@ -314,6 +609,8 @@ export function InteriorRoomModal({
 
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const roomCanvasRef = useRef<HTMLCanvasElement | null>(null);
+  const bakedOccludersRef = useRef<BakedOccluder[]>([]);
+  const occAlphaRef = useRef<number[]>([]);
   const mcSheetRef = useRef<CleanWalkSheet | null>(null);
   const npcSheetRef = useRef<CleanWalkSheet | null>(null);
   const keysRef = useRef<Set<string>>(new Set());
@@ -380,7 +677,7 @@ export function InteriorRoomModal({
     };
   }, [triggerExit]);
 
-  // Load interior background image (with magenta cleanup if needed) + MC & optional owner NPC walk sheets
+  // Load interior background image (magenta cleanup + pre-baked 2.5D prop cutouts) & walk sheets
   useEffect(() => {
     let cancelled = false;
     setRoomLoaded(false);
@@ -388,11 +685,11 @@ export function InteriorRoomModal({
     img.crossOrigin = 'anonymous';
     img.onload = () => {
       if (cancelled) return;
-      if (roomCanvasRef.current) {
-        roomCanvasRef.current.width = 0;
-        roomCanvasRef.current.height = 0;
-      }
-      roomCanvasRef.current = buildRoomCanvas(img, Boolean(config.stripMagenta));
+      const room = buildRoomCanvas(img, Boolean(config.stripMagenta));
+      roomCanvasRef.current = room;
+      const baked = room ? bakeOccluderCanvases(room, config.occluders) : [];
+      bakedOccludersRef.current = baked;
+      occAlphaRef.current = baked.map((b) => (b.occ.isDoor ? 0.92 : 1));
       setRoomLoaded(true);
     };
     img.src = interiorSprite.src;
@@ -401,10 +698,6 @@ export function InteriorRoomModal({
     mcImg.crossOrigin = 'anonymous';
     mcImg.onload = () => {
       if (cancelled) return;
-      if (mcSheetRef.current) {
-        mcSheetRef.current.canvas.width = 0;
-        mcSheetRef.current.canvas.height = 0;
-      }
       mcSheetRef.current = buildKeyedWalkSheet(mcImg);
     };
     mcImg.src = MC_WALK_SRC;
@@ -415,10 +708,6 @@ export function InteriorRoomModal({
       nImg.crossOrigin = 'anonymous';
       nImg.onload = () => {
         if (cancelled) return;
-        if (npcSheetRef.current) {
-          npcSheetRef.current.canvas.width = 0;
-          npcSheetRef.current.canvas.height = 0;
-        }
         npcSheetRef.current = buildKeyedWalkSheet(nImg);
       };
       nImg.src = ownerNpc.src;
@@ -426,23 +715,13 @@ export function InteriorRoomModal({
 
     return () => {
       cancelled = true;
-      if (roomCanvasRef.current) {
-        roomCanvasRef.current.width = 0;
-        roomCanvasRef.current.height = 0;
-        roomCanvasRef.current = null;
-      }
-      if (mcSheetRef.current) {
-        mcSheetRef.current.canvas.width = 0;
-        mcSheetRef.current.canvas.height = 0;
-        mcSheetRef.current = null;
-      }
-      if (npcSheetRef.current) {
-        npcSheetRef.current.canvas.width = 0;
-        npcSheetRef.current.canvas.height = 0;
-        npcSheetRef.current = null;
-      }
+      roomCanvasRef.current = null;
+      bakedOccludersRef.current = [];
+      occAlphaRef.current = [];
+      mcSheetRef.current = null;
+      npcSheetRef.current = null;
     };
-  }, [interiorSprite.src, ownerNpc, config.stripMagenta]);
+  }, [interiorSprite.src, ownerNpc, config.stripMagenta, config.occluders]);
 
   // Live 60fps 2.5D Y-sorted interior render loop with wall/prop collision barriers
   useEffect(() => {
@@ -506,8 +785,8 @@ export function InteriorRoomModal({
           p.y = moved.y;
           p.moving = true;
 
-          // Auto-exit ONLY when walking down strictly through the open doorway slot!
-          if (vy > 0.35 && p.x >= ez.xMin && p.x <= ez.xMax && p.y >= ez.yMin) {
+          // Auto-exit ONLY when deliberately walking downward past the very bottom doorway threshold
+          if (vy > 0.5 && p.x >= ez.xMin && p.x <= ez.xMax && p.y >= ez.yMin) {
             triggerExit();
             return;
           }
@@ -520,7 +799,7 @@ export function InteriorRoomModal({
             targetRef.current = null;
             stuckTimeRef.current = 0;
             p.moving = false;
-            if (wantExit || (p.x >= ez.xMin && p.x <= ez.xMax && p.y >= ez.yMin)) {
+            if (wantExit) {
               triggerExit();
               return;
             }
@@ -574,6 +853,17 @@ export function InteriorRoomModal({
         type DrawEntry = { sortY: number; draw: () => void };
         const queue: DrawEntry[] = [];
 
+        // Per-room visual character scaling matched to chair & doorway proportions
+        const charScale = config.charScale ?? 1;
+        const mcDh = Math.round(66 * charScale);
+        const npcDh = Math.round(62 * charScale);
+        const mcHNorm = mcDh / CANVAS_H;
+        const npcHNorm = npcDh / CANVAS_H;
+        const mcVisHalfW = PLAYER_VIS_HALF_W * charScale;
+        const npcVisHalfW = NPC_VIS_HALF_W * charScale;
+        const shadowRx = Math.round(16 * charScale);
+        const shadowRy = Math.round(6 * charScale);
+
         // 2a. Player MC
         const mx = CANVAS_W * p.x;
         const my = CANVAS_H * p.y;
@@ -583,11 +873,11 @@ export function InteriorRoomModal({
             // Soft grounded contact shadow under boots
             ctx.fillStyle = 'rgba(18, 14, 22, 0.36)';
             ctx.beginPath();
-            ctx.ellipse(mx, my - 2, 16, 6, 0, 0, Math.PI * 2);
+            ctx.ellipse(mx, my - 2, shadowRx, shadowRy, 0, 0, Math.PI * 2);
             ctx.fill();
             const sheet = mcSheetRef.current;
-            if (sheet) {
-              const dh = 66;
+            if (sheet && sheet.canvas.width > 0 && sheet.canvas.height > 0) {
+              const dh = mcDh;
               const dw = (sheet.cellW / sheet.cellH) * dh;
               ctx.drawImage(
                 sheet.canvas,
@@ -603,27 +893,34 @@ export function InteriorRoomModal({
             } else {
               ctx.fillStyle = '#38bdf8';
               ctx.beginPath();
-              ctx.arc(mx, my - 24, 14, 0, Math.PI * 2);
+              ctx.arc(mx, my - Math.round(24 * charScale), Math.round(14 * charScale), 0, Math.PI * 2);
               ctx.fill();
             }
           },
         });
 
-        // 2b. Optional Owner NPC
-        if (ownerNpc && npcSheetRef.current) {
+        // 2b. Optional Owner NPC (sprite only; crisp name tag draws in dedicated pass above props)
+        let npcTag: { name: string; x: number; y: number } | null = null;
+        if (
+          ownerNpc &&
+          npcSheetRef.current &&
+          npcSheetRef.current.canvas.width > 0 &&
+          npcSheetRef.current.canvas.height > 0
+        ) {
           const nx = CANVAS_W * config.npcSpot.x;
           const ny = CANVAS_H * config.npcSpot.y;
           const bob = Math.sin(elapsed * 2.2) * 1.4;
           const sheet = npcSheetRef.current;
+          const dh = npcDh;
+          const dw = (sheet.cellW / sheet.cellH) * dh;
+          npcTag = { name: ownerNpc.name, x: nx, y: ny - dh + bob };
           queue.push({
             sortY: config.npcSpot.y,
             draw: () => {
               ctx.fillStyle = 'rgba(18, 14, 22, 0.34)';
               ctx.beginPath();
-              ctx.ellipse(nx, ny - 2, 16, 6, 0, 0, Math.PI * 2);
+              ctx.ellipse(nx, ny - 2, shadowRx, shadowRy, 0, 0, Math.PI * 2);
               ctx.fill();
-              const dh = 62;
-              const dw = (sheet.cellW / sheet.cellH) * dh;
               ctx.drawImage(
                 sheet.canvas,
                 0,
@@ -635,61 +932,89 @@ export function InteriorRoomModal({
                 Math.round(dw),
                 Math.round(dh)
               );
-              ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
-              ctx.textAlign = 'center';
-              const tw = ctx.measureText(ownerNpc.name).width;
-              ctx.fillStyle = 'rgba(22, 22, 26, 0.78)';
-              ctx.beginPath();
-              ctx.roundRect(nx - tw / 2 - 6, ny - dh - 17 + bob, tw + 12, 15, 4);
-              ctx.fill();
-              ctx.fillStyle = '#fef08a';
-              ctx.fillText(ownerNpc.name, nx, ny - dh - 6 + bob);
-              ctx.textAlign = 'left';
             },
           });
         }
 
-        // 2c. Separated 2.5D Prop & Archway Foreground Slices!
-        // Only draws the exact cropped prop slice in front of characters standing behind `sortY`.
-        if (roomCanvas) {
-          for (const occ of config.occluders) {
-            queue.push({
-              sortY: occ.sortY,
-              draw: () => {
-                const mcBehind =
-                  p.y < occ.sortY &&
-                  p.x + PLAYER_HALF_W * 2.2 > occ.x &&
-                  p.x - PLAYER_HALF_W * 2.2 < occ.x + occ.w &&
-                  p.y > occ.y - 0.08;
-                const npcBehind =
+        // 2c. Pre-baked Silhouette-Masked 2.5D Prop, Archway & 360° Pass-Through Door Layers!
+        const bakedList = bakedOccludersRef.current;
+        for (let bi = 0; bi < bakedList.length; bi++) {
+          const baked = bakedList[bi];
+          const { occ, canvas: occCanvas, sx, sy } = baked;
+          if (!occCanvas.width || !occCanvas.height) continue;
+
+          queue.push({
+            sortY: occ.sortY,
+            draw: () => {
+              if (occ.isDoor) {
+                // 360° pass-through door: fade translucent whenever MC or NPC overlaps from ANY direction
+                const mcOverlap =
+                  p.x + mcVisHalfW > occ.x &&
+                  p.x - mcVisHalfW < occ.x + occ.w &&
+                  p.y > occ.y &&
+                  p.y - mcHNorm < occ.y + occ.h;
+                const npcOverlap =
                   Boolean(ownerNpc) &&
-                  config.npcSpot.y < occ.sortY &&
-                  config.npcSpot.x + 0.04 > occ.x &&
-                  config.npcSpot.x - 0.04 < occ.x + occ.w &&
-                  config.npcSpot.y > occ.y - 0.08;
+                  config.npcSpot.x + npcVisHalfW > occ.x &&
+                  config.npcSpot.x - npcVisHalfW < occ.x + occ.w &&
+                  config.npcSpot.y > occ.y &&
+                  config.npcSpot.y - npcHNorm < occ.y + occ.h;
 
-                // Fast-path: no character is behind this prop, base room art already shows it seamlessly
-                if (!mcBehind && !npcBehind) return;
+                const targetAlpha = mcOverlap || npcOverlap ? 0.36 : 1;
+                const cur = occAlphaRef.current[bi] ?? 1;
+                const next = cur + (targetAlpha - cur) * Math.min(1, dt * 12);
+                occAlphaRef.current[bi] = next;
 
-                const sx = Math.round(occ.x * CANVAS_W);
-                const sy = Math.round(occ.y * CANVAS_H);
-                const sw = Math.round(occ.w * CANVAS_W);
-                const sh = Math.round(occ.h * CANVAS_H);
-
+                if (!mcOverlap && !npcOverlap && next > 0.99) return;
                 ctx.save();
-                if (occ.isArch && mcBehind) {
-                  // Smooth cutaway transparency so player remains crisp behind a door leaf
-                  ctx.globalAlpha = 0.56;
-                }
-                ctx.drawImage(roomCanvas, sx, sy, sw, sh, sx, sy, sw, sh);
+                ctx.globalAlpha = next;
+                ctx.drawImage(occCanvas, sx, sy);
                 ctx.restore();
-              },
-            });
-          }
+                return;
+              }
+
+              const mcBehind =
+                p.y < occ.sortY &&
+                p.x + mcVisHalfW > occ.x &&
+                p.x - mcVisHalfW < occ.x + occ.w &&
+                p.y > occ.y;
+              const npcBehind =
+                Boolean(ownerNpc) &&
+                config.npcSpot.y < occ.sortY &&
+                config.npcSpot.x + npcVisHalfW > occ.x &&
+                config.npcSpot.x - npcVisHalfW < occ.x + occ.w &&
+                config.npcSpot.y > occ.y;
+
+              if (!mcBehind && !npcBehind) return;
+
+              ctx.save();
+              if (occ.isArch && mcBehind) {
+                ctx.globalAlpha = 0.50;
+              }
+              ctx.drawImage(occCanvas, sx, sy);
+              ctx.restore();
+            },
+          });
         }
 
         queue.sort((a, b) => a.sortY - b.sortY);
         for (const item of queue) item.draw();
+
+        // PASS 2.5: Crisp NPC name badge floating cleanly above hair/crown & tall props
+        if (npcTag) {
+          ctx.save();
+          ctx.font = '600 10px ui-sans-serif, system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          const tw = ctx.measureText(npcTag.name).width;
+          ctx.fillStyle = 'rgba(22, 22, 26, 0.86)';
+          ctx.beginPath();
+          ctx.roundRect(npcTag.x - tw / 2 - 6, npcTag.y - 26, tw + 12, 16, 4);
+          ctx.fill();
+          ctx.fillStyle = '#fef08a';
+          ctx.fillText(npcTag.name, npcTag.x, npcTag.y - 14.5);
+          ctx.textAlign = 'left';
+          ctx.restore();
+        }
 
         // PASS 3: Optional visual barrier & 2.5D depth overlay (toggleable via header button)
         if (showBarriers) {
@@ -748,15 +1073,34 @@ export function InteriorRoomModal({
             }
           }
 
-          // 2.5D Y-sort split lines
-          ctx.strokeStyle = 'rgba(56, 189, 248, 0.9)';
-          ctx.lineWidth = 1.5;
-          for (const occ of config.occluders) {
-            const ly = occ.sortY * CANVAS_H;
-            ctx.beginPath();
-            ctx.moveTo(occ.x * CANVAS_W, ly);
-            ctx.lineTo((occ.x + occ.w) * CANVAS_W, ly);
-            ctx.stroke();
+          // Real baked 2.5D occluder silhouette masks + Y-sort split lines / pass-through door outlines
+          for (const baked of bakedOccludersRef.current) {
+            if (baked.maskCanvas) {
+              ctx.drawImage(baked.maskCanvas, baked.sx, baked.sy);
+            }
+            if (baked.occ.isDoor) {
+              ctx.save();
+              ctx.strokeStyle = 'rgba(52, 211, 153, 0.95)';
+              ctx.lineWidth = 2;
+              ctx.setLineDash([5, 4]);
+              ctx.strokeRect(
+                baked.occ.x * CANVAS_W,
+                baked.occ.y * CANVAS_H,
+                baked.occ.w * CANVAS_W,
+                baked.occ.h * CANVAS_H
+              );
+              ctx.restore();
+            } else {
+              const ly = baked.occ.sortY * CANVAS_H;
+              ctx.strokeStyle = baked.occ.isArch
+                ? 'rgba(192, 132, 252, 0.95)'
+                : 'rgba(56, 189, 248, 0.95)';
+              ctx.lineWidth = 1.6;
+              ctx.beginPath();
+              ctx.moveTo(baked.occ.x * CANVAS_W, ly);
+              ctx.lineTo((baked.occ.x + baked.occ.w) * CANVAS_W, ly);
+              ctx.stroke();
+            }
           }
 
           // Open exit opening
@@ -883,13 +1227,10 @@ export function InteriorRoomModal({
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
     const ez = config.exitZone;
-    const cb = ez.clickBox;
     const clickedExitPill =
       nx >= ez.matX && nx <= ez.matX + ez.matW && ny >= ez.matY && ny <= ez.matY + 0.05;
-    const clickedDoor =
-      cb && nx >= cb.x && nx <= cb.x + cb.w && ny >= cb.y && ny <= cb.y + cb.h;
     stuckTimeRef.current = 0;
-    if (clickedExitPill || clickedDoor) {
+    if (clickedExitPill) {
       targetRef.current = {
         x: (ez.xMin + ez.xMax) / 2,
         y: Math.min(config.walkArea.yMax - PLAYER_HALF_H, ez.yMin + 0.015),

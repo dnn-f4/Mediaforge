@@ -820,27 +820,61 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
       }
     };
 
-    for (const src of uniqueSrcs) {
-      if (imagesRef.current.has(src)) {
-        loaded++;
-        flush();
-        continue;
+    const CONCURRENCY = 6;
+    let nextIdx = 0;
+
+    const loadOne = (src: string, attempt: number): Promise<void> =>
+      new Promise((resolve) => {
+        if (cancelled) {
+          resolve();
+          return;
+        }
+        if (imagesRef.current.has(src)) {
+          loaded++;
+          flush();
+          resolve();
+          return;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        img.decoding = 'async';
+        img.onload = () => {
+          if (!cancelled) {
+            imagesRef.current.set(src, img);
+            loaded++;
+            flush();
+          }
+          resolve();
+        };
+        img.onerror = () => {
+          if (cancelled) {
+            resolve();
+            return;
+          }
+          if (attempt < 1) {
+            setTimeout(() => {
+              loadOne(src, attempt + 1).then(resolve);
+            }, 350);
+          } else {
+            loaded++;
+            flush();
+            resolve();
+          }
+        };
+        img.src = src;
+      });
+
+    const runWorker = async () => {
+      while (!cancelled && nextIdx < uniqueSrcs.length) {
+        const idx = nextIdx++;
+        await loadOne(uniqueSrcs[idx], 0);
       }
-      const img = new Image();
-      img.crossOrigin = 'anonymous';
-      img.referrerPolicy = 'no-referrer';
-      img.onload = () => {
-        if (cancelled) return;
-        imagesRef.current.set(src, img);
-        loaded++;
-        flush();
-      };
-      img.onerror = () => {
-        if (cancelled) return;
-        loaded++;
-        flush();
-      };
-      img.src = src;
+    };
+
+    const workers = Math.min(CONCURRENCY, uniqueSrcs.length);
+    for (let w = 0; w < workers; w++) {
+      void runWorker();
     }
 
     return () => {
@@ -2990,7 +3024,7 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
         { text: '↑ Pegunungan & Akademi', x: 32 * T, y: 18, align: 'center' as const },
         { text: '↓ Pantai Tropis & Dermaga', x: 32 * T, y: H - 10, align: 'center' as const },
         { text: '← Lahan Pertanian', x: 10, y: 22.7 * T, align: 'left' as const },
-        { text: 'Hutan Sihir & Dungeon →', x: W - 10, y: 22.7 * T, align: 'right' as const },
+        { text: 'Hutan Sihir & Dungeon →', x: W - 10, y: 28.6 * T, align: 'right' as const },
       ];
       for (const eb of exitBadges) {
         const tw = ctx.measureText(eb.text).width;
@@ -3170,8 +3204,24 @@ export function VillageTemplatePlanner({ onSelectSprite }: VillageTemplatePlanne
 
   const enteredInteriorSprite = useMemo(() => {
     if (!enteredPlacement?.interiorId) return null;
+    if (enteredPlacement.id === 'player_house') {
+      if (houseStage === 's1') {
+        return (
+          spriteMap.get('p1-room-template-player-house-s1') ??
+          spriteMap.get(enteredPlacement.interiorId) ??
+          null
+        );
+      }
+      if (houseStage === 's3') {
+        return (
+          spriteMap.get('p1-room-template-player-house-s3') ??
+          spriteMap.get(enteredPlacement.interiorId) ??
+          null
+        );
+      }
+    }
     return spriteMap.get(enteredPlacement.interiorId) ?? null;
-  }, [enteredPlacement, spriteMap]);
+  }, [enteredPlacement, spriteMap, houseStage]);
 
   return (
     <section

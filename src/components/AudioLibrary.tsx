@@ -177,6 +177,8 @@ export function AudioLibrary({
                 <img
                   src={AUDIO_COVER_URL}
                   alt="RPG Essentials audio pack cover"
+                  loading="lazy"
+                  decoding="async"
                   referrerPolicy="no-referrer"
                   onError={() => setCoverFailed(true)}
                   className="h-full w-full object-cover"

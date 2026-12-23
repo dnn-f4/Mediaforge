@@ -30,6 +30,7 @@ export default function App() {
   const [selectedSprite, setSelectedSprite] = useState<GeneratedSprite | null>(null);
   const [audioTriggerId, setAudioTriggerId] = useState<string | null>(null);
   const [brokenIds, setBrokenIds] = useState<Record<string, boolean>>({});
+  const [visibleLimit, setVisibleLimit] = useState<number>(24);
   const [zipStatus, setZipStatus] = useState<'idle' | 'working' | 'done' | 'error'>('idle');
   const [zipProgress, setZipProgress] = useState<ZipProgress | null>(null);
   const [zipMessage, setZipMessage] = useState<string | null>(null);
@@ -54,6 +55,11 @@ export default function App() {
         s.section.toLowerCase().includes(q)
     );
   }, [galleryFilter, galleryQuery, showLegacy, activeSprites]);
+
+  const renderedSprites = useMemo(
+    () => (galleryQuery.trim() ? visibleSprites : visibleSprites.slice(0, visibleLimit)),
+    [visibleSprites, visibleLimit, galleryQuery]
+  );
 
   const featuredPortrait =
     GENERATED_SPRITES.find((s) => s.id === 'mc-female-portrait') ?? GENERATED_SPRITES[2];
@@ -374,7 +380,10 @@ export default function App() {
                     <button
                       key={tab.id}
                       type="button"
-                      onClick={() => setGalleryFilter(tab.id)}
+                      onClick={() => {
+                        setGalleryFilter(tab.id);
+                        setVisibleLimit(24);
+                      }}
                       className={`whitespace-nowrap shrink-0 rounded-lg px-3.5 py-2 text-xs font-medium transition-colors cursor-pointer ${
                         galleryFilter === tab.id
                           ? 'bg-white text-[#161618] shadow-sm'
@@ -412,7 +421,8 @@ export default function App() {
                 )}
               </div>
               <p className="text-xs tabular-nums text-[#626269]">
-                {visibleSprites.length} {visibleSprites.length === 1 ? 'asset' : 'assets'} shown
+                {renderedSprites.length} / {visibleSprites.length}{' '}
+                {visibleSprites.length === 1 ? 'asset' : 'assets'} shown
               </p>
             </div>
 
@@ -436,8 +446,9 @@ export default function App() {
                 </button>
               </div>
             ) : (
+            <>
             <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
-              {visibleSprites.map((sprite) => (
+              {renderedSprites.map((sprite) => (
                 <article
                   key={sprite.id}
                   className="group flex flex-col overflow-hidden rounded-2xl border border-[#e4e4e0] bg-white"
@@ -453,6 +464,8 @@ export default function App() {
                       <img
                         src={sprite.src}
                         alt={sprite.title}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         onError={() =>
                           setBrokenIds((prev) => ({ ...prev, [sprite.id]: true }))
@@ -504,6 +517,25 @@ export default function App() {
                 </article>
               ))}
             </div>
+            {renderedSprites.length < visibleSprites.length && (
+              <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit((prev) => prev + 24)}
+                  className="rounded-xl border border-[#d4d4cf] bg-white px-5 py-2.5 text-sm font-medium text-[#161618] transition-colors hover:border-[#161618] cursor-pointer"
+                >
+                  Load 24 more assets ({visibleSprites.length - renderedSprites.length} remaining)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setVisibleLimit(visibleSprites.length)}
+                  className="rounded-xl px-4 py-2.5 text-sm font-medium text-[#52525b] transition-colors hover:bg-[#efefe9] hover:text-[#161618] cursor-pointer"
+                >
+                  Show all ({visibleSprites.length})
+                </button>
+              </div>
+            )}
+            </>
             )}
           </div>
         </section>

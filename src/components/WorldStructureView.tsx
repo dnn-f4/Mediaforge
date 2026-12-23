@@ -253,6 +253,8 @@ export function WorldStructureView({ onSelectSprite }: WorldStructureViewProps) 
                       <img
                         src={sprite.src}
                         alt={sprite.title}
+                        loading="lazy"
+                        decoding="async"
                         referrerPolicy="no-referrer"
                         className={`h-full w-full transition-transform duration-200 group-hover:scale-[1.04] ${
                           sprite.aspectRatio === '3:4'

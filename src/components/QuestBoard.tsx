@@ -703,6 +703,8 @@ export function QuestBoard() {
                           <img
                             src={q.portraitSrc}
                             alt={q.giver}
+                            loading="lazy"
+                            decoding="async"
                             referrerPolicy="no-referrer"
                             className="h-full w-full object-cover object-top"
                           />
