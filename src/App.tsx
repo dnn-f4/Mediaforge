@@ -12,6 +12,7 @@ import { AudioLibrary } from './components/AudioLibrary';
 import { FontLibrary } from './components/FontLibrary';
 import { BUNDLED_FONTS } from './data/fonts';
 import { PromptLibrary } from './components/PromptLibrary';
+import { AiGuideSection } from './components/AiGuideSection';
 import { TitleParallaxPreview } from './components/TitleParallaxPreview';
 import { WorldStructureView } from './components/WorldStructureView';
 import { VillageTemplatePlanner } from './components/VillageTemplatePlanner';
@@ -143,6 +144,9 @@ export default function App() {
             </a>
             <a href="#prompts" className="whitespace-nowrap shrink-0 transition-colors hover:text-[#161618]">
               Prompt Library
+            </a>
+            <a href="#ai-guide" className="whitespace-nowrap shrink-0 font-semibold text-[#2563eb] transition-colors hover:text-[#1d4ed8]">
+              AI Guide
             </a>
           </nav>
 
@@ -554,6 +558,9 @@ export default function App() {
 
         {/* Prompt Catalog */}
         <PromptLibrary />
+
+        {/* Claude & Gemini AI Integration Guide & Master Game Prompt */}
+        <AiGuideSection />
 
         {/* GitHub Handoff & Image Generation Checklist */}
         <NextStepsRoadmap />

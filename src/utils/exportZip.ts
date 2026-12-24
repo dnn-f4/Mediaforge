@@ -2,6 +2,7 @@ import JSZip from 'jszip';
 import { AUDIO_ASSETS, AUDIO_COVER_URL, GENERATED_SPRITES } from '../data/assets';
 import { BUNDLED_FONTS, FONT_CREDITS_URL } from '../data/fonts';
 import { PROMPT_CATALOG } from '../data/prompts';
+import { MASTER_GAME_PROMPT_ID, buildAiGuideMarkdown } from '../data/aiGuide';
 
 export interface ZipProgress {
   phase: 'fetching' | 'packing' | 'done';
@@ -58,7 +59,7 @@ function buildReadme(failedPaths: string[]): string {
     `- sprites/title/      (${categoryCounts.title || 0} sheets)`,
     `- audio/              (${AUDIO_ASSETS.length} files: BGM, Ambience, Dialogue Blips, Light/Dark & core SFX WAV + Cover.png)`,
     `- fonts/              (${BUNDLED_FONTS.length} SIL OFL pixel TrueType .ttf fonts + CREDITS_FONTS.md)`,
-    '- prompts/            (PROMPT_CATALOG.md)',
+    '- prompts/            (PROMPT_CATALOG.md, AI_INTEGRATION_GUIDE.md, MASTER_GAME_PROMPT.txt)',
     '',
     'Keying notes:',
     '- Magenta #FF00FF sheets use chroma-key cutout transparency.',
@@ -154,6 +155,8 @@ export async function downloadAllAssetsZip(
   await Promise.all(Array.from({ length: Math.min(CONCURRENCY, entries.length) }, () => worker()));
 
   zip.file('prompts/PROMPT_CATALOG.md', buildPromptMarkdown());
+  zip.file('prompts/AI_INTEGRATION_GUIDE.md', buildAiGuideMarkdown());
+  zip.file('prompts/MASTER_GAME_PROMPT.txt', MASTER_GAME_PROMPT_ID);
   zip.file('README.txt', buildReadme(failedPaths));
 
   onProgress?.({ phase: 'packing', current: total, total, failedCount: failedPaths.length });
